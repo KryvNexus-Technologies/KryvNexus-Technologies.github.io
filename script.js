@@ -64,6 +64,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   let rot = 0;
   let speed = 0.002;   // Speed 2 (slow)
   let running = true;
+  const LON0 = (-23) * Math.PI / 180;   // Long -23
+  const LAT0 = 23 * Math.PI / 180;      // Lat 23
 
   // Pause when scrolled out of view
   const io = new IntersectionObserver((entries) => {
