@@ -1,3 +1,6 @@
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import * as d3 from 'https://esm.sh/d3-geo@3.0.1';
+
 // Fade-in on scroll
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
@@ -11,7 +14,6 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   el.classList.add('fade-in');
   observer.observe(el);
 });
-
 // Pause Neon Border animation when Hero is scrolled past
 (function () {
   const hero = document.querySelector('.hero');
@@ -27,212 +29,9 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   io.observe(hero);
 })();
 
-// Canvas Globe component — Black + Grey world map (Originkit-inspired)
-(function () {
-  const canvas = document.getElementById('globe');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  // World continents simplified polygons [lat, lon] — black/grey map
-  const LAND = '#d1d5db';   // continents bright grey
-  const OCEAN = '#374151';  // oceans dark grey
-  const GREEN = '#4ade80';  // arc + markers only
-
-  const WORLD = [
-    // North America
-    [[7, -86], [17, -88], [23, -89], [27, -102], [32, -117], [37, -120], [45, -124], [49, -125], [55, -132], [60, -135], [70, -138], [75, -125], [83, -95], [80, -65], [75, -55], [60, -50], [45, -55], [40, -74], [35, -80], [30, -86], [25, -80], [18, -83], [7, -86]],
-    // Central America
-    [[18, -90], [15, -90], [12, -88], [9, -84], [7, -80], [8, -78], [11, -85], [15, -88], [18, -90]],
-    // South America
-    [[12, -80], [10, -70], [2, -60], [0, -50], [10, -35], [20, -45], [30, -60], [35, -60], [40, -62], [45, -70], [50, -72], [55, -68], [55, -65], [45, -58], [30, -50], [15, -48], [10, -60], [12, -80]],
-    // Europe
-    [[35, -10], [36, 0], [40, 5], [44, 8], [48, 10], [50, 12], [55, 13], [60, 15], [65, 20], [70, 25], [75, 30], [80, 25], [82, 15], [78, 5], [70, 0], [60, -8], [55, -12], [45, -8], [35, -10]],
-    // Africa
-    [[37, -18], [30, -16], [25, -18], [20, -17], [15, -17], [10, -18], [5, -20], [0, -22], [-10, -20], [-15, -15], [-20, -12], [-25, -15], [-30, -20], [-35, -22], [-35, 18], [-30, 25], [-25, 30], [-20, 32], [-15, 38], [-10, 40], [0, 42], [10, 45], [15, 50], [20, 55], [25, 55], [30, 35], [35, 15], [37, -18]],
-    // Asia
-    [[10, 75], [12, 77], [15, 78], [20, 78], [25, 75], [30, 75], [32, 74], [35, 73], [37, 75], [40, 78], [45, 80], [50, 85], [55, 88], [60, 90], [65, 95], [70, 100], [75, 105], [80, 110], [82, 120], [80, 130], [75, 135], [70, 140], [65, 145], [60, 145], [55, 150], [50, 155], [45, 150], [40, 140], [35, 130], [30, 125], [25, 120], [20, 118], [15, 120], [10, 120], [5, 115], [0, 105], [-5, 100], [-10, 95], [0, 92], [5, 97], [10, 95], [12, 90], [15, 85], [20, 80], [25, 82], [10, 75]],
-    // Indian subcontinent detail (India/Pakistan region)
-    [[25, 68], [28, 69], [30, 72], [32, 75], [35, 76], [37, 75], [35, 73], [33, 71], [30, 70], [28, 69], [27, 70], [25, 72], [23, 74], [20, 76], [18, 76], [15, 75], [12, 76], [10, 77], [8, 78], [6, 80], [8, 82], [12, 82], [15, 80], [18, 80], [22, 78], [25, 76], [25, 68]],
-    // Middle East
-    [[30, 35], [35, 40], [40, 45], [45, 50], [48, 55], [50, 60], [52, 65], [30, 65], [25, 55], [22, 50], [20, 45], [25, 40], [30, 35]],
-    // Australia
-    [[-10, 112], [-10, 120], [-15, 125], [-20, 130], [-25, 135], [-30, 140], [-35, 145], [-40, 148], [-43, 145], [-40, 140], [-35, 138], [-30, 135], [-25, 130], [-20, 125], [-15, 120], [-10, 115], [-10, 112]],
-    // Antarctica
-    [[-60, -120], [-60, -90], [-60, -60], [-60, -30], [-60, 0], [-60, 30], [-60, 60], [-60, 90], [-60, 120], [-60, 150], [-60, 180], [-70, -150], [-75, -120], [-80, -60], [-85, 0], [-80, 60], [-70, 120], [-60, 150], [-60, 180], [-60, -120]],
-  ];
-
-  let rot = 0;
-  let speed = 0.002;   // Speed 2 (slow)
-  let running = true;
-  const LON0 = (-23) * Math.PI / 180;   // Long -23
-  const LAT0 = 23 * Math.PI / 180;      // Lat 23
-
-  // Pause when scrolled out of view
-  const io = new IntersectionObserver((entries) => {
-    running = entries[0].isIntersecting;
-  }, { threshold: 0.1 });
-  io.observe(canvas);
-
-  function fitCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const size = Math.min(Math.max(rect.width, 280), 420);
-    canvas.width = size;
-    canvas.height = size;
-    return size;
-  }
-
-  // Orthographic projection onto disk
-  function project(lat, lon) {
-    const la = lat * Math.PI / 180;
-    const lo = lon * Math.PI / 180;
-    // rotate globe around Y by rot
-    const l = lo - rot;
-    const c = Math.cos(LAT0), s = Math.sin(LAT0);
-    const x = Math.cos(la) * Math.sin(l);
-    const y = c * Math.sin(la) - s * Math.cos(la) * Math.cos(l);
-    const z = s * Math.sin(la) + c * Math.cos(la) * Math.cos(l);
-    if (z <= 0) return null; // back face
-    return { x, y, z };
-  }
-
-  function drawPolygon(points) {
-    let began = false;
-    for (const [lat, lon] of points) {
-      const p = project(lat, lon);
-      if (!p) { began = false; continue; }
-      const cx = canvas.width / 2 + p.x * R;
-      const cy = canvas.height / 2 - p.y * R;
-      if (!began) { ctx.beginPath(); ctx.moveTo(cx, cy); began = true; }
-      else ctx.lineTo(cx, cy);
-    }
-    if (began) { ctx.closePath(); ctx.fill(); }
-  }
-
-  function draw() {
-    if (!running) { requestAnimationFrame(draw); return; }
-    const size = fitCanvas();
-    ctx.clearRect(0, 0, size, size);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, size, size);
-
-    // Ocean disk
-    const cX = size / 2, cY = size / 2;
-    ctx.beginPath();
-    ctx.arc(cX, cY, R, 0, Math.PI * 2);
-    ctx.fillStyle = OCEAN;
-    ctx.fill();
-
-    // Land masses
-    ctx.fillStyle = LAND;
-    WORLD.forEach(drawPolygon);
-
-    // Grid / graticule subtle
-    ctx.strokeStyle = 'rgba(209, 213, 219, 0.08)';
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    ctx.arc(cX, cY, R, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Green arc between Pakistan & India (draw before markers)
-    const pa = project(33.7, 73.1);
-    const inP = project(22.3, 77.5);
-    if (pa && inP) {
-      const ax = cX + pa.x * R, ay = cY - pa.y * R;
-      const bx = cX + inP.x * R, by = cY - inP.y * R;
-      const mx = (ax + bx) / 2, my = (ay + by) / 2 - 28;
-      const grad = ctx.createLinearGradient(ax, ay, bx, by);
-      grad.addColorStop(0, 'rgba(74, 222, 128, 0.9)');
-      grad.addColorStop(0.5, 'rgba(74, 222, 128, 0.5)');
-      grad.addColorStop(1, 'rgba(74, 222, 128, 0.9)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = 'rgba(74, 222, 128, 0.5)';
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.quadraticCurveTo(mx, my, bx, by);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-
-    // Markers + labels — separated, no overlap
-    const markerData = [
-      { lat: 33.7, lon: 73.1, label: 'Emmad — Pakistan', tag: '[PAKISTAN]', offsetY: -24 },
-      { lat: 22.3, lon: 77.5, label: 'Vineeta — India', tag: '[INDIA]', offsetY: 24 },
-    ];
-    markerData.forEach(({ lat, lon, label, tag, offsetY }) => {
-      const p = project(lat, lon);
-      if (!p) return;
-      const x = cX + p.x * R, y = cY - p.y * R;
-      // leader line from dot to label (12px)
-      const labelX = x, labelY = y + offsetY;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(labelX, labelY);
-      ctx.strokeStyle = '#4ade80';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      // glow dot
-      const grad = ctx.createRadialGradient(x, y, 0, x, y, 18);
-      grad.addColorStop(0, 'rgba(74, 222, 128, 0.9)');
-      grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, y, 18, 0, Math.PI * 2);
-      ctx.fill();
-      // green dot
-      ctx.fillStyle = GREEN;
-      ctx.beginPath();
-      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      // label pill
-      ctx.font = 'bold 13px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const tagW = ctx.measureText(tag).width + 14;
-      const lblW = ctx.measureText(label).width + 14;
-      const pillW = Math.max(tagW, lblW);
-      const pillH = 20;
-      const px = x - pillW / 2;
-      const py = labelY - pillH / 2;
-      // black pill bg
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-      roundedRect(px, py, pillW, pillH, 6);
-      ctx.fill();
-      ctx.strokeStyle = GREEN;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // tag
-      ctx.fillStyle = '#9ca3af';
-      ctx.fillText(tag, x, py + pillH / 2 - 2);
-      // label
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, x, py + pillH / 2 + 9);
-    });
-
-    rot += speed;
-    requestAnimationFrame(draw);
-  }
-
-  function roundedRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
-  window.addEventListener('resize', draw);
-  draw();
-})();
-
+// ---------------------------------------------------------------------------
 // Neon Border — Originkit algorithm ported to vanilla JS
+// ---------------------------------------------------------------------------
 (function () {
   const container = document.querySelector('.neon-border');
   if (!container) return;
@@ -519,4 +318,605 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     }
   }, { threshold: 0.05 });
   io.observe(document.querySelector('.hero'));
+})();
+
+// ---------------------------------------------------------------------------
+// Globe — Originkit algorithm ported to vanilla JS (three.js + d3-geo)
+// ---------------------------------------------------------------------------
+(function () {
+  const container = document.querySelector('.globe-card');
+  if (!container) return;
+
+  // Config — matches your Originkit Globe props
+  const speed = 2;
+  const dots = { color: '#d1d5db', size: 5, density: 8, allDots: false };
+  const fill = 'dots';
+  const scale = 8;
+  const stopOnHover = true;
+  const markerConfig = {
+    markers: [
+      { lat: 33.7, lng: 73.1 },   // Pakistan — Emmad
+      { lat: 22.3, lng: 77.5 },   // India — Vineeta
+    ],
+    color: '#4ade80',
+    size: 40,
+  };
+  const direction = 'left';
+  const initialLatitude = 23;
+  const initialLongitude = -23;
+  const oceanColor = '#000000';
+  const outlineColor = '#ffffff';
+  const showOutline = true;
+  const graticuleColor = '#D4D4D4';
+  const showGrid = true;
+  const outlineWidth = 1;
+  const dragSpeed = 5;
+  const detail = 5;
+
+  let renderer, scene, camera, globeGroup, oceanMesh, dotInstances,
+    continentOutlineGroup, graticuleGroup, markerMeshes = [];
+  let animationFrameId = null;
+  let rotation = { x: 0, y: 0 };
+  let targetRotation = { x: 0, y: 0 };
+  let velocity = { x: 0, y: 0 };
+  let isDragging = false;
+  let isHovering = false;
+  let lastMouseX = 0;
+  let lastMouseY = 0;
+  let rotationSpeed = 0;
+  let lerpFactor = 0.4;
+  let velocityDecay = 0.7;
+  let globeRadius = 1;
+  let globeGroupObj = null;
+
+  const baseRotationSpeed = (() => {
+    const clamped = Math.max(0, Math.min(10, speed));
+    return 0 + (clamped / 10) * 0.9;
+  })();
+  rotationSpeed = direction === 'left' ? -baseRotationSpeed : baseRotationSpeed;
+
+  const dotSpacing = (() => {
+    const clamped = Math.max(1, Math.min(10, dots.density));
+    return (clamped / 10) * (8 - 24) + 24; // map 1..10 -> 24..8
+  })();
+  const dotSizeMultiplier = (() => {
+    const clamped = Math.max(1, Math.min(10, dots.size));
+    return (clamped / 10) * (0.5 - 0.1) + 0.1;
+  })();
+  const scaleMultiplier = (() => {
+    const clamped = Math.max(1, Math.min(20, scale));
+    return (clamped / 20) * (2 - 0.2) + 0.2;
+  })();
+
+  function parseColorToRgba(input) {
+    if (!input || input.trim() === '') return { r: 0, g: 0, b: 0, a: 0 };
+    const str = input.trim();
+    const rgbaMatch = str.match(
+      /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/i
+    );
+    if (rgbaMatch) {
+      return {
+        r: Math.max(0, Math.min(255, parseFloat(rgbaMatch[1]))) / 255,
+        g: Math.max(0, Math.min(255, parseFloat(rgbaMatch[2]))) / 255,
+        b: Math.max(0, Math.min(255, parseFloat(rgbaMatch[3]))) / 255,
+        a: rgbaMatch[4] !== undefined
+          ? Math.max(0, Math.min(1, parseFloat(rgbaMatch[4])))
+          : 1,
+      };
+    }
+    const hex = str.replace(/^#/, '');
+    if (hex.length === 8) {
+      return {
+        r: parseInt(hex.slice(0, 2), 16) / 255,
+        g: parseInt(hex.slice(2, 4), 16) / 255,
+        b: parseInt(hex.slice(4, 6), 16) / 255,
+        a: parseInt(hex.slice(6, 8), 16) / 255,
+      };
+    }
+    if (hex.length === 6) {
+      return {
+        r: parseInt(hex.slice(0, 2), 16) / 255,
+        g: parseInt(hex.slice(2, 4), 16) / 255,
+        b: parseInt(hex.slice(4, 6), 16) / 255,
+        a: 1,
+      };
+    }
+    return { r: 0, g: 0, b: 0, a: 1 };
+  }
+
+  function latLngToPosition(lat, lng) {
+    const latRad = lat * (Math.PI / 180);
+    const lngRad = lng * (Math.PI / 180);
+    return {
+      x: Math.cos(latRad) * Math.sin(lngRad),
+      y: Math.sin(latRad),
+      z: Math.cos(latRad) * Math.cos(lngRad),
+    };
+  }
+
+  function simplifyRing(ring, detail) {
+    if (ring.length < 2) return ring;
+    if (detail >= 10) return ring;
+    const stepSize = Math.max(1, Math.floor((detail / 10) * (1 - 10) + 10));
+    const simplified = [ring[0]];
+    for (let i = stepSize; i < ring.length - 1; i += stepSize) {
+      simplified.push(ring[Math.min(i, ring.length - 1)]);
+    }
+    const lastPoint = ring[ring.length - 1];
+    const firstPoint = ring[0];
+    const isClosed =
+      Math.abs(lastPoint[0] - firstPoint[0]) < 1e-4 &&
+      Math.abs(lastPoint[1] - firstPoint[1]) < 1e-4;
+    if (!isClosed) simplified.push(lastPoint);
+    return simplified.length >= 2 ? simplified : ring;
+  }
+
+  async function init() {
+    const rect = container.getBoundingClientRect();
+    const containerWidth = rect.width || 400;
+    const containerHeight = rect.height || 400;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(
+      50,
+      containerWidth / containerHeight,
+      0.1,
+      1e3
+    );
+    globeRadius = 1 * scaleMultiplier;
+    const cameraDistance = 2.5 / scaleMultiplier;
+    camera.position.set(0, 0, cameraDistance);
+    camera.lookAt(0, 0, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(containerWidth, containerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const canvas = renderer.domElement;
+    canvas.style.position = 'absolute';
+    canvas.style.inset = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    canvas.style.opacity = '0';
+    canvas.style.visibility = 'hidden';
+    container.appendChild(canvas);
+
+    const oceanRgba = parseColorToRgba(oceanColor);
+    const outlineRgba = parseColorToRgba(outlineColor);
+    const dotRgba = parseColorToRgba(dots.color);
+    const markerRgba = parseColorToRgba(markerConfig.color);
+    const graticuleRgba = parseColorToRgba(graticuleColor);
+
+    const oceanColorObj = new THREE.Color(oceanColor);
+    const oceanMaterial = new THREE.MeshBasicMaterial({
+      color: oceanColorObj,
+      transparent: oceanRgba.a < 1 || oceanRgba.a === 0,
+      opacity: oceanRgba.a,
+    });
+    const oceanGeometry = new THREE.SphereGeometry(globeRadius, 64, 64);
+    oceanMesh = new THREE.Mesh(oceanGeometry, oceanMaterial);
+
+    continentOutlineGroup = new THREE.Group();
+    graticuleGroup = new THREE.Group();
+
+    globeGroupObj = new THREE.Group();
+
+    if (showGrid && graticuleRgba.a > 0) {
+      const graticuleColorObj = new THREE.Color(graticuleColor);
+      const graticuleMaterial = new THREE.MeshBasicMaterial({
+        color: graticuleColorObj,
+        transparent: graticuleRgba.a < 1 || graticuleRgba.a === 0,
+        opacity: graticuleRgba.a,
+      });
+      const gridWidth = 1;
+      const gridSpacing = 15;
+      for (let lat = -90; lat <= 90; lat += gridSpacing) {
+        const positions = [];
+        const segments = 64;
+        for (let i = 0; i <= segments; i++) {
+          const lng = (i / segments) * 360 - 180;
+          const pos = latLngToPosition(lat, lng);
+          positions.push(
+            pos.x * globeRadius,
+            pos.y * globeRadius,
+            pos.z * globeRadius
+          );
+        }
+        if (positions.length >= 6) {
+          const points = positionsToVector3(pointsFromArray(positions));
+          if (points.length >= 2) {
+            const curve = new THREE.CatmullRomCurve3(points);
+            const radius = (gridWidth / 10) * 0.01;
+            const tubeGeometry = new THREE.TubeGeometry(
+              curve,
+              points.length * 2,
+              radius,
+              8,
+              false
+            );
+            const tubeMesh = new THREE.Mesh(tubeGeometry, graticuleMaterial);
+            tubeMesh.renderOrder = 0;
+            graticuleGroup.add(tubeMesh);
+          }
+        }
+      }
+      for (let lng = -180; lng < 180; lng += gridSpacing) {
+        const positions = [];
+        const segments = 64;
+        for (let i = 0; i <= segments; i++) {
+          const lat = (i / segments) * 180 - 90;
+          const pos = latLngToPosition(lat, lng);
+          positions.push(
+            pos.x * globeRadius,
+            pos.y * globeRadius,
+            pos.z * globeRadius
+          );
+        }
+        if (positions.length >= 6) {
+          const points = positionsToVector3(pointsFromArray(positions));
+          if (points.length >= 2) {
+            const curve = new THREE.CatmullRomCurve3(points);
+            const radius = (gridWidth / 10) * 0.01;
+            const tubeGeometry = new THREE.TubeGeometry(
+              curve,
+              points.length * 2,
+              radius,
+              8,
+              false
+            );
+            const tubeMesh = new THREE.Mesh(tubeGeometry, graticuleMaterial);
+            tubeMesh.renderOrder = 0;
+            graticuleGroup.add(tubeMesh);
+          }
+        }
+      }
+    }
+
+    // Load land data
+    try {
+      const response = await fetch(
+        'https://raw.githubusercontent.com/martynafford/natural-earth-geojson/refs/heads/master/50m/physical/ne_50m_land.json'
+      );
+      if (!response.ok) throw new Error('Failed to load land data');
+      const landFeatures = await response.json();
+
+      if (showOutline && outlineRgba.a > 0) {
+        const outlineColorObj = new THREE.Color(outlineColor);
+        const outlineMaterial = new THREE.MeshBasicMaterial({
+          color: outlineColorObj,
+          transparent: outlineRgba.a < 1,
+          opacity: outlineRgba.a,
+          depthTest: true,
+          depthWrite: true,
+        });
+        const projection = d3.geoEquirectangular();
+        const pathGenerator = d3.geoPath().projection(projection);
+        landFeatures.features.forEach((feature) => {
+          const geometry = feature.geometry;
+          if (!geometry || !geometry.coordinates) return;
+          const processRing = (ring) => {
+            if (ring.length < 2) return;
+            const simplifiedRing = simplifyRing(ring, detail);
+            const positions = [];
+            simplifiedRing.forEach((coord) => {
+              const [lng, lat] = coord;
+              const pos = latLngToPosition(lat, lng);
+              positions.push(
+                pos.x * globeRadius,
+                pos.y * globeRadius,
+                pos.z * globeRadius
+              );
+            });
+            if (positions.length >= 6) {
+              const points = positionsToVector3(pointsFromArray(positions));
+              if (points.length > 0 &&
+                points[0].distanceTo(points[points.length - 1]) > 0.001) {
+                points.push(points[0].clone());
+              }
+              if (points.length >= 2) {
+                const curve = new THREE.CatmullRomCurve3(points);
+                const radius = (outlineWidth / 10) * 0.01;
+                const tubeGeometry = new THREE.TubeGeometry(
+                  curve,
+                  points.length * 2,
+                  radius,
+                  8,
+                  false
+                );
+                const tubeMesh = new THREE.Mesh(tubeGeometry, outlineMaterial);
+                tubeMesh.renderOrder = 0;
+                continentOutlineGroup.add(tubeMesh);
+              }
+            }
+          };
+          if (geometry.type === 'Polygon' && geometry.coordinates.length > 0) {
+            processRing(geometry.coordinates[0]);
+          } else if (geometry.type === 'MultiPolygon') {
+            geometry.coordinates.forEach((polygon) => {
+              if (polygon.length > 0) processRing(polygon[0]);
+            });
+          }
+        });
+      }
+
+      // Build dot bitmap
+      const bitmapWidth = 2048;
+      const bitmapHeight = 1024;
+      const offscreenCanvas = document.createElement('canvas');
+      offscreenCanvas.width = bitmapWidth;
+      offscreenCanvas.height = bitmapHeight;
+      const ctx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Canvas not supported');
+      const projection = d3.geoEquirectangular().fitSize(
+        [bitmapWidth, bitmapHeight],
+        { type: 'Sphere' }
+      );
+      const pathGenerator = d3.geoPath().projection(projection).context(ctx);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, bitmapWidth, bitmapHeight);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      landFeatures.features.forEach((feature) => {
+        pathGenerator(feature);
+      });
+      ctx.fill();
+      const imageData = ctx.getImageData(0, 0, bitmapWidth, bitmapHeight);
+      const pixels = imageData.data;
+      const isOnLand = (lng, lat) => {
+        const x =
+          Math.round(((lng + 180) / 360) * bitmapWidth) % bitmapWidth;
+        const y = Math.round(((90 - lat) / 180) * bitmapHeight);
+        const clampedY = Math.max(0, Math.min(bitmapHeight - 1, y));
+        const idx = (clampedY * bitmapWidth + x) * 4;
+        return pixels[idx] > 128;
+      };
+
+      if (fill === 'solid') {
+        // Solid fill mode skipped for performance; fall back to dots
+      }
+
+      const dotCoordinates = [];
+      const baseStep = dotSpacing * 0.08;
+      for (let lat = -90; lat <= 90; lat += baseStep) {
+        const latRad = (Math.abs(lat) * Math.PI) / 180;
+        const cosLat = Math.cos(latRad);
+        const lngStep =
+          cosLat > 0.01
+            ? baseStep / Math.max(0.3, cosLat)
+            : 360;
+        for (let lng = -180; lng < 180; lng += lngStep) {
+          if (dots.allDots || isOnLand(lng, lat)) {
+            dotCoordinates.push([lng, lat]);
+          }
+        }
+      }
+
+      if (dotCoordinates.length > 0) {
+        const dotGeometry = new THREE.SphereGeometry(
+          0.01 * dotSizeMultiplier,
+          4,
+          4
+        );
+        const dotColorObj = new THREE.Color(dots.color);
+        const dotMaterial = new THREE.MeshBasicMaterial({
+          color: dotColorObj,
+          transparent: dotRgba.a < 1 || dotRgba.a === 0,
+          opacity: dotRgba.a,
+        });
+        dotInstances = new THREE.InstancedMesh(
+          dotGeometry,
+          dotMaterial,
+          dotCoordinates.length
+        );
+        const matrix = new THREE.Matrix4();
+        for (let i = 0; i < dotCoordinates.length; i++) {
+          const [lng, lat] = dotCoordinates[i];
+          const pos = latLngToPosition(lat, lng);
+          matrix.makeScale(1, 1, 1);
+          matrix.setPosition(
+            pos.x * globeRadius,
+            pos.y * globeRadius,
+            pos.z * globeRadius
+          );
+          dotInstances.setMatrixAt(i, matrix);
+        }
+        dotInstances.instanceMatrix.needsUpdate = true;
+        globeGroupObj.add(dotInstances);
+      }
+
+      updateMarkers();
+    } catch (err) {
+      console.error('Globe load error:', err);
+    }
+
+    globeGroupObj.rotation.y = (initialLongitude * Math.PI) / 180;
+    globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
+    scene.add(globeGroupObj);
+    globeGroupObj.add(oceanMesh);
+    if (showGrid && graticuleRgba.a > 0) {
+      globeGroupObj.add(graticuleGroup);
+    }
+    globeGroupObj.add(continentOutlineGroup);
+    markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
+
+    rotation.x = (initialLongitude * Math.PI) / 180;
+    rotation.y = (initialLatitude * Math.PI) / 180;
+    targetRotation.x = rotation.x;
+    targetRotation.y = rotation.y;
+
+    const smoothingN = Math.max(0, Math.min(1, 8 / 10));
+    lerpFactor = smoothingN === 0 ? 1 : 0.4 + (smoothingN / 1) * (0.03 - 0.4);
+    velocityDecay = smoothingN === 0 ? 1 : 0.7 + (smoothingN / 1) * (0.96 - 0.7);
+
+    renderer.render(scene, camera);
+    canvas.style.opacity = '1';
+    canvas.style.visibility = 'visible';
+
+    animate();
+
+    // Resize observer
+    const ro = new ResizeObserver(() => {
+      const newWidth = container.clientWidth || container.offsetWidth || 400;
+      const newHeight = container.clientHeight || container.offsetHeight || 400;
+      camera.aspect = newWidth / newHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(newWidth, newHeight);
+      const newCameraDistance = 2.5 / scaleMultiplier;
+      camera.position.set(0, 0, newCameraDistance);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    });
+    ro.observe(container);
+
+    // Mouse interaction
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      velocity.x = 0;
+      velocity.y = 0;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const sensitivity = (() => {
+        const clamped = Math.max(0, Math.min(10, dragSpeed));
+        return 0.001 + (clamped / 10) * (0.02 - 0.001);
+      })();
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      targetRotation.x += dx * sensitivity;
+      targetRotation.y += dy * sensitivity;
+      targetRotation.y = Math.max(
+        -Math.PI / 2,
+        Math.min(Math.PI / 2, targetRotation.y)
+      );
+      velocity.x = dx * sensitivity * 0.3;
+      velocity.y = dy * sensitivity * 0.3;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+  }
+
+  function positionsFromArray(arr) {
+    const points = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      points.push(new THREE.Vector3(arr[i], arr[i + 1], arr[i + 2]));
+    }
+    return points;
+  }
+
+  function positionsToVector3(points) {
+    return points;
+  }
+
+  function updateMarkers() {
+    markerMeshes.forEach((mesh) => {
+      if (globeGroupObj) globeGroupObj.remove(mesh);
+    });
+    markerMeshes = [];
+    if (markerConfig.markers && markerConfig.markers.length > 0) {
+      const markerSize = 0.01 * markerConfig.size;
+      const markerGeometry = new THREE.SphereGeometry(markerSize, 16, 16);
+      const markerColorObj = new THREE.Color(markerConfig.color);
+      const markerMaterial = new THREE.MeshBasicMaterial({
+        color: markerColorObj,
+      });
+      markerConfig.markers.forEach((marker) => {
+        if (
+          !marker ||
+          typeof marker.lat !== 'number' ||
+          typeof marker.lng !== 'number'
+        )
+          return;
+        const pos = latLngToPosition(marker.lat, marker.lng);
+        const markerMesh = new THREE.Mesh(
+          markerGeometry,
+          markerMaterial.clone()
+        );
+        markerMesh.position.set(
+          pos.x * globeRadius,
+          pos.y * globeRadius,
+          pos.z * globeRadius
+        );
+        globeGroupObj.add(markerMesh);
+        markerMeshes.push(markerMesh);
+      });
+    }
+  }
+
+  function animate() {
+    let needsRender = false;
+    const threshold = 0.01;
+
+    if (
+      !isDragging &&
+      rotationSpeed !== 0 &&
+      (!stopOnHover || !isHovering)
+    ) {
+      targetRotation.x += rotationSpeed * 0.01;
+      needsRender = true;
+    }
+
+    if (!isDragging && lerpFactor < 1) {
+      if (Math.abs(velocity.x) > threshold || Math.abs(velocity.y) > threshold) {
+        targetRotation.x += velocity.x;
+        targetRotation.y += velocity.y;
+        targetRotation.y = Math.max(
+          -Math.PI / 2,
+          Math.min(Math.PI / 2, targetRotation.y)
+        );
+        velocity.x *= velocityDecay;
+        velocity.y *= velocityDecay;
+      } else {
+        velocity.x = 0;
+        velocity.y = 0;
+      }
+    }
+
+    const dx = targetRotation.x - rotation.x;
+    const dy = targetRotation.y - rotation.y;
+    if (
+      Math.abs(dx) > threshold ||
+      Math.abs(dy) > threshold ||
+      rotationSpeed !== 0 ||
+      isDragging
+    ) {
+      rotation.x += dx * lerpFactor;
+      rotation.y += dy * lerpFactor;
+      rotation.y = Math.max(
+        -Math.PI / 2,
+        Math.min(Math.PI / 2, rotation.y)
+      );
+      needsRender = true;
+    }
+
+    if (
+      needsRender ||
+      rotationSpeed !== 0 ||
+      isDragging
+    ) {
+      globeGroupObj.rotation.y = rotation.x;
+      globeGroupObj.rotation.x = rotation.y;
+      renderer.render(scene, camera);
+    }
+
+    const hasVelocity =
+      Math.abs(velocity.x) > threshold ||
+      Math.abs(velocity.y) > threshold;
+    const hasLerpDelta =
+      Math.abs(dx) > threshold || Math.abs(dy) > threshold;
+    const needsContinue =
+      isDragging || rotationSpeed !== 0 || hasVelocity || hasLerpDelta;
+    if (needsContinue) {
+      animationFrameId = requestAnimationFrame(animate);
+    } else {
+      animationFrameId = null;
+    }
+  }
+
+  init();
 })();
