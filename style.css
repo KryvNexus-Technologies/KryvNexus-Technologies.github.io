@@ -136,29 +136,39 @@ p { color: var(--fg); }
   overflow: visible;
 }
 
-.neon-border::before {
-  content: "";
+.nb-group {
   position: absolute;
-  inset: -6px;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nb-band {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 6px;
   border-radius: 30px;
-  background: conic-gradient(from 0deg, transparent 0% 25%, #4ade80 25% 75%, transparent 75% 100%) border-box;
+  background: var(--arc);
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
   mask-composite: exclude;
+  mix-blend-mode: plus-lighter;
+}
+
+.nb-glow-layer {
+  position: absolute;
+  inset: -103px;
+  box-sizing: border-box;
+  padding: 103px;
+  border-radius: 133px;
+  mix-blend-mode: plus-lighter;
   pointer-events: none;
-  z-index: 2;
-  animation: neon-spin 16s linear infinite;
-  box-shadow: 0 0 24px rgba(74, 222, 128, 0.7);
-}
-
-@keyframes neon-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.neon-border.is-paused::before {
-  animation-play-state: paused;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
 }
 
 .hero-logo-img {
