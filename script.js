@@ -12,6 +12,21 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   observer.observe(el);
 });
 
+// Pause Neon Border animation when Hero is scrolled past
+(function () {
+  const hero = document.querySelector('.hero');
+  const borders = document.querySelectorAll('.neon-border');
+  if (!hero || !borders.length) return;
+  const io = new IntersectionObserver((entries) => {
+    const active = entries[0].isIntersecting;
+    borders.forEach((b) => {
+      if (active) b.classList.remove('is-paused');
+      else b.classList.add('is-paused');
+    });
+  }, { threshold: 0.05 });
+  io.observe(hero);
+})();
+
 // Canvas Globe component (Originkit-inspired dotted rotating globe)
 (function () {
   const canvas = document.getElementById('globe');
