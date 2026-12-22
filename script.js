@@ -385,7 +385,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   const BAND_MASK_CSS = {
     WebkitMaskImage: 'linear-gradient(#fff 0 0), linear-gradient(#fff 0 0)',
     WebkitMaskClip: 'content-box, border-box',
-    WebkitMaskComposite: 'destination-out',
+    WebkitMaskComposite: 'xor',
     maskImage: 'linear-gradient(#fff 0 0), linear-gradient(#fff 0 0)',
     maskClip: 'content-box, border-box',
     maskComposite: 'exclude',
