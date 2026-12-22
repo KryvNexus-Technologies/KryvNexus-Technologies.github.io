@@ -153,16 +153,24 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       ctx.shadowBlur = 0;
     }
 
-    // Markers + labels
+    // Markers + labels — separated, no overlap
     const markerData = [
-      { lat: 33.7, lon: 73.1, label: 'Emmad — Pakistan', tag: '[PAKISTAN]', offsetY: -22 },
-      { lat: 22.3, lon: 77.5, label: 'Vineeta — India', tag: '[INDIA]', offsetY: 16 },
+      { lat: 33.7, lon: 73.1, label: 'Emmad — Pakistan', tag: '[PAKISTAN]', offsetY: -24 },
+      { lat: 22.3, lon: 77.5, label: 'Vineeta — India', tag: '[INDIA]', offsetY: 24 },
     ];
     markerData.forEach(({ lat, lon, label, tag, offsetY }) => {
       const p = project(lat, lon);
       if (!p) return;
       const x = cX + p.x * R, y = cY - p.y * R;
-      // glow
+      // leader line from dot to label (12px)
+      const labelX = x, labelY = y + offsetY;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(labelX, labelY);
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // glow dot
       const grad = ctx.createRadialGradient(x, y, 0, x, y, 18);
       grad.addColorStop(0, 'rgba(74, 222, 128, 0.9)');
       grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
@@ -170,7 +178,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       ctx.beginPath();
       ctx.arc(x, y, 18, 0, Math.PI * 2);
       ctx.fill();
-      // dot
+      // green dot
       ctx.fillStyle = GREEN;
       ctx.beginPath();
       ctx.arc(x, y, 4.5, 0, Math.PI * 2);
@@ -184,25 +192,38 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       const pillW = Math.max(tagW, lblW);
       const pillH = 20;
       const px = x - pillW / 2;
-      const py = y + offsetY - pillH / 2;
+      const py = labelY - pillH / 2;
       // black pill bg
-      ctx.fillStyle = '#000000';
-      ctx.beginPath();
-      ctx.roundRect(px, py, pillW, pillH, 6);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+      roundedRect(px, py, pillW, pillH, 6);
       ctx.fill();
       ctx.strokeStyle = GREEN;
       ctx.lineWidth = 1;
       ctx.stroke();
       // tag
       ctx.fillStyle = '#9ca3af';
-      ctx.fillText(tag, x, py + pillH / 2 - 3);
+      ctx.fillText(tag, x, py + pillH / 2 - 2);
       // label
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, x, py + pillH / 2 + 10);
+      ctx.fillText(label, x, py + pillH / 2 + 9);
     });
 
     rot += speed;
     requestAnimationFrame(draw);
+  }
+
+  function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   }
 
   window.addEventListener('resize', draw);
