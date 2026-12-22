@@ -117,29 +117,27 @@ p { color: var(--fg); }
 
 .hero-logo {
   width: 100%;
-  max-width: 220px;
+  max-width: 200px;
   box-sizing: border-box;
+  padding: 14px;
 }
 
 .neon-border {
   position: relative;
   display: inline-block;
+  width: 100%;
   border-radius: 24%;
-  overflow: hidden;
   box-sizing: border-box;
-  max-width: 100%;
   background: var(--bg);
 }
 
 .neon-border::before {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: 0;
   border-radius: 24%;
   border: 6px solid transparent;
-  background: conic-gradient(#4ade80 0 50%, transparent 50% 100%);
-  background-origin: border-box;
-  background-clip: border-box;
+  background: conic-gradient(from 0deg, #4ade80 0 50%, transparent 50% 100%) border-box;
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
@@ -154,7 +152,7 @@ p { color: var(--fg); }
   position: absolute;
   inset: -6px;
   border-radius: 24%;
-  box-shadow: 0 0 24px rgba(74, 222, 128, 0.5), 0 0 48px rgba(74, 222, 128, 0.25);
+  box-shadow: 0 0 30px rgba(74, 222, 128, 0.6), 0 0 60px rgba(74, 222, 128, 0.3);
   pointer-events: none;
   z-index: 1;
   animation: neon-glow 16s linear infinite;
@@ -177,9 +175,10 @@ p { color: var(--fg); }
 
 .hero-logo-img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
   max-width: 100%;
+  max-height: 200px;
   object-fit: contain;
   position: relative;
   z-index: 3;
@@ -509,7 +508,7 @@ p { color: var(--fg); }
     text-align: left;
     align-items: flex-start;
   }
-  .hero-logo { max-width: 180px; }
+  .hero-logo { max-width: 160px; }
   .hero-text { flex: 1; }
   .hero-buttons { flex-direction: row; }
   .hero-buttons .btn { width: auto; }
