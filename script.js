@@ -590,8 +590,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     }
 
     // Render base globe (ocean + grid + markers) immediately, land data async
-    // Derivation: rotation.x = +lat maximizes z' = cos(lat - θ);
-    // rotation.y = -lng maximizes z' = cos(lng + ψ). Camera sits on +Z.
+    // Camera on +Z: longitude L faces camera when rotation.y = -L,
+    // latitude is centered when rotation.x = +lat.
     globeGroupObj.rotation.y = (-initialLongitude * Math.PI) / 180;
     globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
     scene.add(globeGroupObj);
@@ -619,7 +619,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     // Debug helper: set rotation and force a render
     window.__setGlobeRotation = (latDeg, lngDeg) => {
       rotation.x = (latDeg * Math.PI) / 180;
-      rotation.y = (lngDeg * Math.PI) / 180;
+      rotation.y = (-lngDeg * Math.PI) / 180;
       targetRotation.x = rotation.x;
       targetRotation.y = rotation.y;
       globeGroupObj.rotation.x = rotation.x;
@@ -869,8 +869,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     });
     markerMeshes = [];
     if (markerConfig.markers && markerConfig.markers.length > 0) {
-      // Small dots: ~2.5% of globe radius (0.025), NOT giant spheres
-      const markerSize = 0.025;
+      // Tiny dots: 2% of globe radius, no glow spheres
+      const markerSize = 0.02;
       const markerGeometry = new THREE.SphereGeometry(markerSize, 16, 16);
       const markerColorObj = new THREE.Color(markerConfig.color);
       const markerMaterial = new THREE.MeshBasicMaterial({
@@ -899,29 +899,24 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
         markerMeshes.push(markerMesh);
       });
 
-      // Glowing arc connecting Pakistan -> India (rotates with globe)
+      // Smooth arc connecting Pakistan -> India (rotates with globe)
       if (markerConfig.markers.length >= 2) {
         const a = markerConfig.markers[0];
         const b = markerConfig.markers[1];
         if (a && b && typeof a.lat === 'number' && typeof b.lat === 'number') {
           const pa = latLngToPosition(a.lat, a.lng);
           const pb = latLngToPosition(b.lat, b.lng);
-          const lift = globeRadius + 0.2 * globeRadius; // +0.2 above surface
-          const start = new THREE.Vector3(pa.x * lift, pa.y * lift, pa.z * lift);
-          const end = new THREE.Vector3(pb.x * lift, pb.y * lift, pb.z * lift);
-          // midpoint lifted further for a nice bow
-          const mid = start.clone().add(end).multiplyScalar(0.5);
-          const midLen = mid.length();
-          mid.normalize().multiplyScalar(lift + 0.15 * globeRadius);
-          const quarter = start.clone().add(mid).multiplyScalar(0.5);
-          quarter.normalize().multiplyScalar(lift + 0.05 * globeRadius);
-          const threeQuarter = end.clone().add(mid).multiplyScalar(0.5);
-          threeQuarter.normalize().multiplyScalar(lift + 0.05 * globeRadius);
+          const start = new THREE.Vector3(pa.x * globeRadius, pa.y * globeRadius, pa.z * globeRadius);
+          const end = new THREE.Vector3(pb.x * globeRadius, pb.y * globeRadius, pb.z * globeRadius);
+          // Midpoint: average lat/lng, lifted UP along the surface normal
+          const midLat = (a.lat + b.lat) / 2;
+          const midLng = (a.lng + b.lng) / 2;
+          const pm = latLngToPosition(midLat, midLng);
+          const mid = new THREE.Vector3(pm.x, pm.y, pm.z)
+            .multiplyScalar(globeRadius + 0.35 * globeRadius);
 
-          const curve = new THREE.CatmullRomCurve3([
-            start, quarter, mid, threeQuarter, end
-          ]);
-          const arcGeometry = new THREE.TubeGeometry(curve, 64, 0.01, 8, false);
+          const curve = new THREE.CatmullRomCurve3([start, mid, end]);
+          const arcGeometry = new THREE.TubeGeometry(curve, 32, 0.006, 8, false);
           const arcMaterial = new THREE.MeshBasicMaterial({
             color: new THREE.Color('#4ade80'),
             transparent: true,
@@ -996,8 +991,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       rotationSpeed !== 0 ||
       isDragging
     ) {
-      globeGroupObj.rotation.y = rotation.x;
-      globeGroupObj.rotation.x = rotation.y;
+      globeGroupObj.rotation.x = rotation.x;
+      globeGroupObj.rotation.y = rotation.y;
       renderer.render(scene, camera);
     }
 
