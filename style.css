@@ -266,6 +266,22 @@ p { color: var(--fg); }
   gap: 0.75rem;
 }
 
+.globe-marker-label {
+  position: absolute;
+  transform: translate(-50%, -130%);
+  color: #ffffff;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+  max-width: 90vw;
+}
+
 .globe-label {
   border: 1px solid var(--border);
   padding: 0.35rem 0.8rem;

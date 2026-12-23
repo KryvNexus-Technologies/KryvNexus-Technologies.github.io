@@ -335,8 +335,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   const stopOnHover = true;
   const markerConfig = {
     markers: [
-      { lat: 33.6007, lng: 73.0679 },   // Rawalpindi, Pakistan — Emmad
-      { lat: 20.5937, lng: 78.9629 },   // India — Vineeta
+      { lat: 33.6007, lng: 73.0679, name: 'Emmad Safdar' },   // Rawalpindi, Pakistan
+      { lat: 20.5937, lng: 78.9629, name: 'Vineeta Arya' },   // India
     ],
     color: '#4ade80',
     size: 60,
@@ -657,14 +657,16 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       })();
       const dx = e.clientX - lastMouseX;
       const dy = e.clientY - lastMouseY;
-      targetRotation.x += dx * sensitivity;
-      targetRotation.y += dy * sensitivity;
-      targetRotation.y = Math.max(
+      // Horizontal mouse movement spins the globe left/right (y axis),
+      // vertical movement tilts it (x axis).
+      targetRotation.y += dx * sensitivity;
+      targetRotation.x += dy * sensitivity;
+      targetRotation.x = Math.max(
         -Math.PI / 2,
-        Math.min(Math.PI / 2, targetRotation.y)
+        Math.min(Math.PI / 2, targetRotation.x)
       );
-      velocity.x = dx * sensitivity * 0.3;
-      velocity.y = dy * sensitivity * 0.3;
+      velocity.y = dx * sensitivity * 0.3;
+      velocity.x = dy * sensitivity * 0.3;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     });
@@ -868,6 +870,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       if (globeGroupObj) globeGroupObj.remove(mesh);
     });
     markerMeshes = [];
+    // Clear existing name labels
+    container.querySelectorAll('.globe-marker-label').forEach((el) => el.remove());
     if (markerConfig.markers && markerConfig.markers.length > 0) {
       // Tiny dots: 2% of globe radius, no glow spheres
       const markerSize = 0.02;
@@ -897,6 +901,18 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
         );
         globeGroupObj.add(markerMesh);
         markerMeshes.push(markerMesh);
+
+        // Name label anchored to this marker (screen-projected each frame)
+        if (marker.name) {
+          const label = document.createElement('div');
+          label.className = 'globe-marker-label';
+          label.textContent = marker.name;
+          container.appendChild(label);
+          markerMesh.userData.label = label;
+          markerMesh.userData.basePos = new THREE.Vector3(
+            pos.x * globeRadius, pos.y * globeRadius, pos.z * globeRadius
+          );
+        }
       });
 
       // Smooth arc connecting Pakistan -> India (rotates with globe)
@@ -949,7 +965,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       !window.__rotPaused &&
       (!stopOnHover || !isHovering)
     ) {
-      targetRotation.x += rotationSpeed * 0.01;
+      targetRotation.y += rotationSpeed * 0.01;
       needsRender = true;
     }
 
@@ -994,6 +1010,27 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       globeGroupObj.rotation.x = rotation.x;
       globeGroupObj.rotation.y = rotation.y;
       renderer.render(scene, camera);
+
+      // Update marker name labels from projected screen positions
+      const rectG = container.getBoundingClientRect();
+      markerMeshes.forEach((mesh) => {
+        const label = mesh.userData.label;
+        if (!label) return;
+        const v = mesh.userData.basePos.clone().applyEuler(globeGroupObj.rotation);
+        // Push label slightly above the surface along its normal
+        v.multiplyScalar(1 + 0.06 / globeRadius);
+        v.project(camera);
+        const behind = v.z > 1;
+        const sx = (v.x * 0.5 + 0.5) * rectG.width;
+        const sy = (-v.y * 0.5 + 0.5) * rectG.height;
+        if (behind || sx < -80 || sx > rectG.width + 80) {
+          label.style.opacity = '0';
+        } else {
+          label.style.opacity = '1';
+          label.style.left = sx + 'px';
+          label.style.top = sy + 'px';
+        }
+      });
     }
 
     const hasVelocity =
