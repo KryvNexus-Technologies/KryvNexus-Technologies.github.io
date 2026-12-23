@@ -590,7 +590,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     }
 
     // Render base globe (ocean + grid + markers) immediately, land data async
-    // Longitude L faces the camera when rotation.y = -L (see initialLongitude note).
+    // Derivation: rotation.x = +lat maximizes z' = cos(lat - θ);
+    // rotation.y = -lng maximizes z' = cos(lng + ψ). Camera sits on +Z.
     globeGroupObj.rotation.y = (-initialLongitude * Math.PI) / 180;
     globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
     scene.add(globeGroupObj);
@@ -614,6 +615,17 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     canvas.style.opacity = '1';
     canvas.style.visibility = 'visible';
     animate();
+
+    // Debug helper: set rotation and force a render
+    window.__setGlobeRotation = (latDeg, lngDeg) => {
+      rotation.x = (latDeg * Math.PI) / 180;
+      rotation.y = (lngDeg * Math.PI) / 180;
+      targetRotation.x = rotation.x;
+      targetRotation.y = rotation.y;
+      globeGroupObj.rotation.x = rotation.x;
+      globeGroupObj.rotation.y = rotation.y;
+      renderer.render(scene, camera);
+    };
 
     // Resize observer
     const ro = new ResizeObserver(() => {
@@ -939,6 +951,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     if (
       !isDragging &&
       rotationSpeed !== 0 &&
+      !window.__rotPaused &&
       (!stopOnHover || !isHovering)
     ) {
       targetRotation.x += rotationSpeed * 0.01;
