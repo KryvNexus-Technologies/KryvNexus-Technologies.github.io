@@ -463,6 +463,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   }
 
   async function init() {
+    try {
     const rect = container.getBoundingClientRect();
     const containerWidth = rect.width || 400;
     const containerHeight = rect.height || 400;
@@ -654,6 +655,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       isDragging = false;
     });
 
+    window.__globeStage = 'base-rendered';
+
     // Load land data (110m = smaller/faster than 50m; with timeout fallback)
     try {
       const controller = new AbortController();
@@ -815,9 +818,15 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
       globeGroupObj.add(continentOutlineGroup);
       renderer.render(scene, camera);
+      window.__globeStage = 'land-loaded';
     } catch (err) {
       console.error('Globe load error:', err);
       showFallback('Globe data unavailable — check your connection. The rest of the site still works.');
+    }
+    } catch (err) {
+      window.__globeError = String(err && err.stack || err);
+      console.error('Globe init error:', err);
+      showFallback('Globe failed to start.');
     }
   }
 
@@ -827,6 +836,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       points.push(new THREE.Vector3(arr[i], arr[i + 1], arr[i + 2]));
     }
     return points;
+  }
+
+  function pointsFromArray(arr) {
+    return positionsFromArray(arr);
   }
 
   function positionsToVector3(points) {

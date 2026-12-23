@@ -1,20 +1,19 @@
 export default async function run(page, ui) {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  // wait up to 40s for the land-data fetch to finish (large GeoJSON)
-  try {
-    await page.waitForSelector('.globe-loading', { state: 'detached', timeout: 40000 });
-  } catch (e) { /* still loading or fallback shown */ }
-  await page.waitForTimeout(2000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('PAGEERROR: ' + String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
+  await page.waitForTimeout(20000);
   return await page.evaluate(() => {
-    const canvas = document.querySelector('.globe-card canvas:not(#globe)') || document.querySelector('.globe-card canvas');
-    const loading = document.querySelector('.globe-loading');
+    const canvases = [...document.querySelectorAll('.globe-card canvas')].map(c => ({
+      id: c.id || '(renderer)',
+      visible: c.style.visibility,
+      opacity: c.style.opacity,
+    }));
     return {
-      loadingText: loading ? loading.textContent : null,
-      canvasCount: document.querySelectorAll('.globe-card canvas').length,
-      canvasVisible: canvas ? canvas.style.visibility : null,
-      canvasSize: canvas ? [canvas.width, canvas.height] : null,
+      canvases,
+      loading: document.querySelector('.globe-loading')?.textContent || null,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     };
-  });
+  }).then(r => ({ ...r, errors }));
 }
