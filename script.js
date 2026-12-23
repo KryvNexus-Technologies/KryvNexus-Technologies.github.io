@@ -343,7 +343,11 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   };
   const direction = 'left';
   const initialLatitude = 23;
-  const initialLongitude = 60;
+  // Longitude that faces the camera at load. With latLngToPosition
+  // (z = cos(lat)cos(lng)) and the camera on +Z, longitude L faces the
+  // camera when rotation.y = -L, so we store the value we want to see:
+  // ~76°E = midpoint of Rawalpindi (73.07) and India center (78.96).
+  const initialLongitude = 76;
   const oceanColor = '#050505';
   const outlineColor = '#4ade80';
   const showOutline = true;
@@ -586,7 +590,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     }
 
     // Render base globe (ocean + grid + markers) immediately, land data async
-    globeGroupObj.rotation.y = (initialLongitude * Math.PI) / 180;
+    // Longitude L faces the camera when rotation.y = -L (see initialLongitude note).
+    globeGroupObj.rotation.y = (-initialLongitude * Math.PI) / 180;
     globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
     scene.add(globeGroupObj);
     globeGroupObj.add(oceanMesh);
@@ -596,8 +601,8 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     updateMarkers();
     markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
 
-    rotation.x = (initialLongitude * Math.PI) / 180;
-    rotation.y = (initialLatitude * Math.PI) / 180;
+    rotation.x = (initialLatitude * Math.PI) / 180;
+    rotation.y = (-initialLongitude * Math.PI) / 180;
     targetRotation.x = rotation.x;
     targetRotation.y = rotation.y;
 
@@ -881,12 +886,55 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
         globeGroupObj.add(markerMesh);
         markerMeshes.push(markerMesh);
       });
+
+      // Glowing arc connecting Pakistan -> India (rotates with globe)
+      if (markerConfig.markers.length >= 2) {
+        const a = markerConfig.markers[0];
+        const b = markerConfig.markers[1];
+        if (a && b && typeof a.lat === 'number' && typeof b.lat === 'number') {
+          const pa = latLngToPosition(a.lat, a.lng);
+          const pb = latLngToPosition(b.lat, b.lng);
+          const lift = globeRadius + 0.2 * globeRadius; // +0.2 above surface
+          const start = new THREE.Vector3(pa.x * lift, pa.y * lift, pa.z * lift);
+          const end = new THREE.Vector3(pb.x * lift, pb.y * lift, pb.z * lift);
+          // midpoint lifted further for a nice bow
+          const mid = start.clone().add(end).multiplyScalar(0.5);
+          const midLen = mid.length();
+          mid.normalize().multiplyScalar(lift + 0.15 * globeRadius);
+          const quarter = start.clone().add(mid).multiplyScalar(0.5);
+          quarter.normalize().multiplyScalar(lift + 0.05 * globeRadius);
+          const threeQuarter = end.clone().add(mid).multiplyScalar(0.5);
+          threeQuarter.normalize().multiplyScalar(lift + 0.05 * globeRadius);
+
+          const curve = new THREE.CatmullRomCurve3([
+            start, quarter, mid, threeQuarter, end
+          ]);
+          const arcGeometry = new THREE.TubeGeometry(curve, 64, 0.01, 8, false);
+          const arcMaterial = new THREE.MeshBasicMaterial({
+            color: new THREE.Color('#4ade80'),
+            transparent: true,
+            opacity: 0.9,
+          });
+          const arcMesh = new THREE.Mesh(arcGeometry, arcMaterial);
+          globeGroupObj.add(arcMesh);   // rotates WITH globe
+          window.__globeArc = arcMesh;  // used for pulse animation
+          window.__globeGroup = globeGroupObj; // debug/testing handle
+        }
+      }
     }
   }
 
   function animate() {
     let needsRender = false;
     const threshold = 0.01;
+
+    // Subtle pulse on the Pakistan-India arc (opacity 0.6 -> 1.0)
+    const arc = window.__globeArc;
+    if (arc) {
+      const t = (performance.now() % 2000) / 2000; // 2s cycle
+      arc.material.opacity = 0.6 + 0.4 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
+      needsRender = true;
+    }
 
     if (
       !isDragging &&
