@@ -282,6 +282,10 @@ p { color: var(--fg); }
   max-width: 90vw;
 }
 
+/* Stagger stacked labels: level 0 sits highest, deeper levels drop below */
+.globe-marker-label[data-level="0"] { transform: translate(-50%, -230%); }
+.globe-marker-label[data-level="1"] { transform: translate(-50%, -110%); }
+
 .globe-label {
   border: 1px solid var(--border);
   padding: 0.35rem 0.8rem;

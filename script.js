@@ -592,6 +592,9 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     // Render base globe (ocean + grid + markers) immediately, land data async
     // Camera on +Z: longitude L faces camera when rotation.y = -L,
     // latitude is centered when rotation.x = +lat.
+    // Euler order YXZ: yaw (spin) is applied in world space, so the globe
+    // spins left-to-right around the vertical axis and never tumbles.
+    globeGroupObj.rotation.order = 'YXZ';
     globeGroupObj.rotation.y = (-initialLongitude * Math.PI) / 180;
     globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
     scene.add(globeGroupObj);
@@ -907,6 +910,9 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
           const label = document.createElement('div');
           label.className = 'globe-marker-label';
           label.textContent = marker.name;
+          // Stagger: first marker's label sits higher so overlapping
+          // markers (Pakistan/India are close) never cover each other
+          label.dataset.level = String(markerConfig.markers.indexOf(marker));
           container.appendChild(label);
           markerMesh.userData.label = label;
           markerMesh.userData.basePos = new THREE.Vector3(
@@ -915,49 +921,14 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
         }
       });
 
-      // Smooth arc connecting Pakistan -> India (rotates with globe)
-      if (markerConfig.markers.length >= 2) {
-        const a = markerConfig.markers[0];
-        const b = markerConfig.markers[1];
-        if (a && b && typeof a.lat === 'number' && typeof b.lat === 'number') {
-          const pa = latLngToPosition(a.lat, a.lng);
-          const pb = latLngToPosition(b.lat, b.lng);
-          const start = new THREE.Vector3(pa.x * globeRadius, pa.y * globeRadius, pa.z * globeRadius);
-          const end = new THREE.Vector3(pb.x * globeRadius, pb.y * globeRadius, pb.z * globeRadius);
-          // Midpoint: average lat/lng, lifted UP along the surface normal
-          const midLat = (a.lat + b.lat) / 2;
-          const midLng = (a.lng + b.lng) / 2;
-          const pm = latLngToPosition(midLat, midLng);
-          const mid = new THREE.Vector3(pm.x, pm.y, pm.z)
-            .multiplyScalar(globeRadius + 0.35 * globeRadius);
-
-          const curve = new THREE.CatmullRomCurve3([start, mid, end]);
-          const arcGeometry = new THREE.TubeGeometry(curve, 32, 0.006, 8, false);
-          const arcMaterial = new THREE.MeshBasicMaterial({
-            color: new THREE.Color('#4ade80'),
-            transparent: true,
-            opacity: 0.9,
-          });
-          const arcMesh = new THREE.Mesh(arcGeometry, arcMaterial);
-          globeGroupObj.add(arcMesh);   // rotates WITH globe
-          window.__globeArc = arcMesh;  // used for pulse animation
-          window.__globeGroup = globeGroupObj; // debug/testing handle
-        }
-      }
+      // Arc removed per request — dots only. Keep group handle for debugging.
+      window.__globeGroup = globeGroupObj;
     }
   }
 
   function animate() {
     let needsRender = false;
     const threshold = 0.01;
-
-    // Subtle pulse on the Pakistan-India arc (opacity 0.6 -> 1.0)
-    const arc = window.__globeArc;
-    if (arc) {
-      const t = (performance.now() % 2000) / 2000; // 2s cycle
-      arc.material.opacity = 0.6 + 0.4 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
-      needsRender = true;
-    }
 
     if (
       !isDragging &&
@@ -973,9 +944,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       if (Math.abs(velocity.x) > threshold || Math.abs(velocity.y) > threshold) {
         targetRotation.x += velocity.x;
         targetRotation.y += velocity.y;
-        targetRotation.y = Math.max(
+        // Tilt (x) is clamped; yaw (y) wraps freely so spin never stalls
+        targetRotation.x = Math.max(
           -Math.PI / 2,
-          Math.min(Math.PI / 2, targetRotation.y)
+          Math.min(Math.PI / 2, targetRotation.x)
         );
         velocity.x *= velocityDecay;
         velocity.y *= velocityDecay;
@@ -995,9 +967,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     ) {
       rotation.x += dx * lerpFactor;
       rotation.y += dy * lerpFactor;
-      rotation.y = Math.max(
+      // Tilt (x) clamped to a hemisphere; yaw (y) rotates freely 360°
+      rotation.x = Math.max(
         -Math.PI / 2,
-        Math.min(Math.PI / 2, rotation.y)
+        Math.min(Math.PI / 2, rotation.x)
       );
       needsRender = true;
     }
