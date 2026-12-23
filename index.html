@@ -34,25 +34,25 @@
   </div>
 </header>
 
-<section class="built-across-borders">
+<section class="built-across-borders" id="globe-section">
   <div class="container">
-    <div class="bab-layout">
-      <div class="globe-card">
-        <canvas id="globe" width="400" height="400"></canvas>
-      </div>
-      <div class="globe-copy">
-        <h2>Built Across Borders</h2>
-        <p>Two teen builders from Pakistan and India proving innovation doesn't stop at borders.</p>
-        <p class="globe-caption">KRYV-NEXUS Technologies — Privacy-first, Open-source</p>
-      </div>
+    <h2>Built Across Borders</h2>
+    <div class="globe-card">
+      <canvas id="globe" width="400" height="400"></canvas>
     </div>
+    <div class="globe-labels">
+      <span class="globe-label">📍 Emmad Safdar — Pakistan 🇵🇰</span>
+      <span class="globe-label">📍 Vineeta Arya — India 🇮🇳</span>
+    </div>
+    <p class="globe-caption">Two teen builders proving innovation doesn't stop at borders.</p>
   </div>
 </section>
 
 <section class="stats">
   <div class="stats-container">
-    <div class="stat"><span class="stat-number">5</span><span class="stat-label">Projects</span></div>
+    <div class="stat"><span class="stat-number">5+</span><span class="stat-label">Projects</span></div>
     <div class="stat"><span class="stat-number">Bootloader</span><span class="stat-label">Tested</span></div>
+    <div class="stat"><span class="stat-number">Kernel</span><span class="stat-label">Tested</span></div>
     <div class="stat"><span class="stat-number">Co-led</span><span class="stat-label">Team</span></div>
     <div class="stat"><span class="stat-number">Privacy</span><span class="stat-label">Focus</span></div>
   </div>
@@ -75,7 +75,7 @@
         <div class="team-avatar">E</div>
         <h3>Emmad Safdar</h3>
         <p class="team-role">Founder &amp; Co-Lead</p>
-        <p>Founder &amp; Owner of KRYV-NEXUS Technologies. Role: Bold engineering, bottom layer, systems.</p>
+        <p>Co-Lead of KRYV-NEXUS Technologies. Role: Bold engineering, bottom layer, systems.</p>
         <p><strong>Owns:</strong> Krynara-OS Core (bootloader, kernel, Buildroot), Gateway / Core / Firewall, performance.</p>
         <p><strong>Location:</strong> Pakistan</p>
         <a href="https://github.com/emmadleo9" class="btn btn-sm btn-outline" target="_blank" rel="noopener">GitHub</a>
@@ -105,8 +105,8 @@
         <ul class="status-list">
           <li><span class="done">✅</span> Step 0: Folder + README</li>
           <li><span class="done">✅</span> Step 1: Bootloader — DONE + TESTED (GRUB2, dual UEFI + BIOS, 3 entries: Normal / Recovery / Verbose-Debug, UUID search, QEMU BIOS PASS + UEFI PASS)</li>
-          <li><span class="next">⏳</span> Step 2: Kernel — NEXT</li>
-          <li><span class="next">⏳</span> Step 3: Buildroot</li>
+          <li><span class="done">✅</span> Step 2: Kernel — DONE</li>
+          <li><span class="next">⏳</span> Step 3: Buildroot — IN PROGRESS</li>
           <li><span class="next">⏳</span> Step 4: Integration + QEMU full boot</li>
         </ul>
 
@@ -117,6 +117,12 @@
         <h3>Kryvnox VPN</h3>
         <p>Fast, secure VPN focused on practical privacy. Built around WireGuard for low overhead, strong performance, everyday use. Experimental Flutter client, ARMv7 / ARM64 builds.</p>
 
+      </article>
+
+      <article class="project-card">
+        <div class="project-status">CONCEPT</div>
+        <h3>Orion</h3>
+        <p>Upcoming concept project. Details will be shared as development planning advances.</p>
       </article>
 
       <article class="project-card">
@@ -150,8 +156,8 @@
     <div class="track">
       <div class="step done"><span class="marker">✅</span><span>Step 0: Folder + README</span></div>
       <div class="step done"><span class="marker">✅</span><span>Step 1: Bootloader — DONE + TESTED</span></div>
-      <div class="step next"><span class="marker">⏳</span><span>Step 2: Kernel — NEXT</span></div>
-      <div class="step next"><span class="marker">⏳</span><span>Step 3: Buildroot</span></div>
+      <div class="step done"><span class="marker">✅</span><span>Step 2: Kernel — DONE</span></div>
+      <div class="step next"><span class="marker">⏳</span><span>Step 3: Buildroot — IN PROGRESS</span></div>
       <div class="step next"><span class="marker">⏳</span><span>Step 4: Integration + QEMU full boot</span></div>
     </div>
   </div>
@@ -223,6 +229,11 @@
         <span class="link-icon">👤</span>
         <span class="link-title">GitHub Personal (Emmad)</span>
         <span class="link-url">github.com/emmadleo9</span>
+      </a>
+      <a href="mailto:contact@kryvnexus.dev" class="link-card">
+        <span class="link-icon">✉️</span>
+        <span class="link-title">Email</span>
+        <span class="link-url">contact@kryvnexus.dev</span>
       </a>
     </div>
   </div>
