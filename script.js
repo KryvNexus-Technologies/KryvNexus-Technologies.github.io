@@ -329,7 +329,7 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
 
   // Config — matches your Originkit Globe props
   const speed = 2;
-  const dots = { color: '#d1d5db', size: 5, density: 8, allDots: false };
+  const dots = { color: '#4ade80', size: 5, density: 8, allDots: false };
   const fill = 'dots';
   const scale = 8;
   const stopOnHover = true;
@@ -852,11 +852,14 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     });
     markerMeshes = [];
     if (markerConfig.markers && markerConfig.markers.length > 0) {
-      const markerSize = 0.01 * markerConfig.size;
+      // Small dots: ~2.5% of globe radius (0.025), NOT giant spheres
+      const markerSize = 0.025;
       const markerGeometry = new THREE.SphereGeometry(markerSize, 16, 16);
       const markerColorObj = new THREE.Color(markerConfig.color);
       const markerMaterial = new THREE.MeshBasicMaterial({
         color: markerColorObj,
+        transparent: true,
+        opacity: 0.9,
       });
       markerConfig.markers.forEach((marker) => {
         if (
