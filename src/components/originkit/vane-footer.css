@@ -1,12 +1,12 @@
-/* KRYV-NEXUS footer — transparent terminal, steel company color. Scoped under .vfoot. */
+/* KRYV-NEXUS footer — transparent terminal, cyan company color. Scoped under .vfoot. */
 .vfoot{
   --vf-bg:transparent;
-  --vf-line:rgba(125,151,189,.16);
-  --vf-line-2:rgba(125,151,189,.32);
-  --vf-ink:#dbe6f5;
-  --vf-muted:#8a97a8;
-  --vf-dim:#8a97a8;
-  --vf-accent-2:#7d97bd;
+  --vf-line:rgba(34,211,238,.16);
+  --vf-line-2:rgba(34,211,238,.32);
+  --vf-ink:#22d3ee;
+  --vf-muted:#67e8f9;
+  --vf-dim:#22d3ee;
+  --vf-accent-2:#22d3ee;
   --vf-pad:clamp(20px,4vw,56px);
   --vf-ease:cubic-bezier(.2,.7,.2,1);
   position:relative;overflow:hidden;border-top:1px solid var(--vf-line);color:var(--vf-ink);
@@ -19,36 +19,37 @@
 .vfoot a:focus-visible{outline:2px solid var(--vf-accent-2);outline-offset:3px;border-radius:0}
 .vfoot::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(to top,rgba(0,0,0,1) 0%,rgba(0,0,0,.95) 14%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.5) 44%,rgba(0,0,0,.2) 56%,rgba(0,0,0,0) 66%)}
-.vfoot-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:1;mix-blend-mode:normal;background:transparent}
+.vfoot-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.42;mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(180deg,rgba(0,0,0,.45),#000 70%);mask:linear-gradient(180deg,rgba(0,0,0,.45),#000 70%)}
 .vfoot-wrap{position:relative;z-index:1;max-width:1360px;width:100%;margin:0 auto;padding:0 var(--vf-pad);flex:1;display:flex;flex-direction:column}
 
 /* top row */
 .vfoot-top{display:grid;grid-template-columns:1.3fr 2fr;gap:48px;padding-top:clamp(64px,10vw,140px);padding-bottom:clamp(40px,5vw,64px)}
-.vfoot-brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#dbe6f5}
-.vfoot-pitch{margin-top:22px;color:#e6ecf5;max-width:44ch;text-wrap:pretty;font-size:17px;line-height:1.55}
+.vfoot-brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#22d3ee}
+.vfoot-pitch{margin-top:22px;color:#67e8f9;max-width:44ch;text-wrap:pretty;font-size:17px;line-height:1.55}
 .vfoot-social{display:flex;gap:28px;margin-top:40px;list-style:none}
-.vfoot-social a{font-size:16px;color:#8a97a8;transition:color .2s;display:inline-block;padding:4px 0}
+.vfoot-social a{font-size:16px;color:#67e8f9;transition:color .2s;display:inline-block;padding:4px 0}
 .vfoot-cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:24px}
 .vfoot-cols ul{list-style:none;display:grid;gap:14px;align-content:start}
-.vfoot-cols a{font-size:17px;color:#8a97a8;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
+.vfoot-cols a{font-size:17px;color:#67e8f9;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   padding-bottom:2px;transition:color .2s,background-size .3s var(--vf-ease)}
 @media (hover:hover) and (pointer:fine){
-  .vfoot-social a:hover{color:#7d97bd}
-  .vfoot-cols a:hover{color:#7d97bd;background-size:100% 1px}
-  .vfoot-bottom a:hover{color:#7d97bd}
+  .vfoot-social a:hover{color:#22d3ee}
+  .vfoot-cols a:hover{color:#22d3ee;background-size:100% 1px}
+  .vfoot-bottom a:hover{color:#22d3ee}
 }
 
 /* wordmark stage */
 .vfoot-stage{position:relative;margin-top:auto;aspect-ratio:1360/400}
 .vfoot-stage::before{content:"";position:absolute;inset:-14% -2% 0;pointer-events:none;
-  background:radial-gradient(circle,rgba(125,151,189,.13) 1px,transparent 1.4px) 0 0/14px 14px;
+  background:radial-gradient(circle,rgba(34,211,238,.13) 1px,transparent 1.4px) 0 0/14px 14px;
   -webkit-mask:linear-gradient(180deg,transparent,#000 24%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
   -webkit-mask-composite:source-in;
   mask:linear-gradient(180deg,transparent,#000 24%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
   mask-composite:intersect}
 .vfoot-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vfoot-guides{position:absolute;inset:0;pointer-events:none}
-.vfoot-guides .h{position:absolute;left:0;right:0;top:6%;height:1px;background:rgba(125,151,189,.1)}
+.vfoot-guides .h{position:absolute;left:0;right:0;top:6%;height:1px;background:rgba(34,211,238,.1)}
 .vfoot-guides .tick{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--vf-ink);transform:translate(-50%,-50%)}
 .vfoot-guides .lbl{position:absolute;font:400 11px/1 "JetBrains Mono","Fira Code","Courier New",monospace;color:var(--vf-muted)}
 

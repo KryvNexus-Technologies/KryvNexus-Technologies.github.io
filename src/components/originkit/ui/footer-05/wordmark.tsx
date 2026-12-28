@@ -48,7 +48,7 @@ export default function Wordmark() {
       const base = H * 0.12 + asc, left = W * 0.012;
       const o = document.createElement("canvas"), ox = o.getContext("2d")!;
       o.width = W | 0; o.height = H | 0;
-      ox.font = font(fs); ox.textBaseline = "alphabetic"; ox.fillStyle = "#fff";
+      ox.font = font(fs); ox.textBaseline = "alphabetic"; ox.fillStyle = "#f2f6fc";
       ox.fillText(WORD, left, base);
       const d = ox.getImageData(0, 0, W | 0, H | 0).data; pts = [];
       for (let y = 0; y < H; y += cell) for (let xx = 0; xx < W; xx += cell * 0.62) {
@@ -59,9 +59,9 @@ export default function Wordmark() {
       solid = document.createElement("canvas"); solid.width = W * dpr; solid.height = H * dpr;
       const sx = solid.getContext("2d")!; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const gr = sx.createLinearGradient(0, H * 0.1, 0, H * FADE_END);
-      gr.addColorStop(0, "#22d3ee"); gr.addColorStop(0.35, "#22d3ee");
-      gr.addColorStop(0.5, "rgba(34,211,238,.78)"); gr.addColorStop(0.65, "rgba(34,211,238,.45)");
-      gr.addColorStop(0.8, "rgba(34,211,238,.18)"); gr.addColorStop(0.92, "rgba(34,211,238,.05)"); gr.addColorStop(1, "rgba(34,211,238,0)");
+      gr.addColorStop(0, "#f2f6fc"); gr.addColorStop(0.35, "#7d97bd");
+      gr.addColorStop(0.55, "rgba(125,151,189,0.6)"); gr.addColorStop(0.7, "rgba(125,151,189,0.25)");
+      gr.addColorStop(0.85, "rgba(125,151,189,0.05)"); gr.addColorStop(1, "rgba(125,151,189,0)");
       sx.font = font(fs); sx.textBaseline = "alphabetic"; sx.fillStyle = gr;
       sx.fillText(WORD, left, base);
       sx.globalCompositeOperation = "destination-in";
@@ -140,7 +140,7 @@ export default function Wordmark() {
           const show = Math.max(near, edge * 0.9, fresh * 0.8);
           if (show <= 0.02) continue;
           if (Math.random() < 0.12 * show + fresh * 0.5) p.g = glyphs[(Math.random() * glyphs.length) | 0];
-          x!.fillStyle = `rgba(${Math.round(190 + show * 31)},${Math.round(205 + show * 25)},255,${Math.min(1, show * 1.2)})`;
+          x!.fillStyle = `rgba(242,246,252,${Math.min(1, show * 1.2)})`;
           x!.fillText(p.g, p.x + p.ox, p.y + cell + p.oy);
           continue;
         }
@@ -150,7 +150,7 @@ export default function Wordmark() {
         const ramp = r0 * r0 * (3 - 2 * r0);
         const glow = Math.max(lit * 0.6, near, fresh);
         const a = Math.min(1, ((0.85 - depth * 0.6 + lit * 0.25) * ramp + near * 0.6 + fresh * 0.6) * arrive + fresh * 0.4);
-        x!.fillStyle = `rgba(${Math.round(96 + glow * 125)},${Math.round(120 + glow * 110)},${Math.round(215 + glow * 40)},${a})`;
+        x!.fillStyle = `rgba(${Math.round(125 + glow * 30)},${Math.round(151 + glow * 25)},${Math.round(189 + glow * 15)},${a})`;
         if ((lit > 0.4 && Math.random() < 0.04) || Math.random() < 0.1 * near + fresh * 0.6) p.g = glyphs[(Math.random() * glyphs.length) | 0];
         x!.fillText(p.g, p.x + p.ox, p.y + cell + p.oy);
       }
@@ -161,9 +161,9 @@ export default function Wordmark() {
         x!.save();
         x!.globalCompositeOperation = "source-atop";
         const tint = x!.createRadialGradient(bx, -H * 0.15, 0, bx, -H * 0.15, bw * 1.6);
-        tint.addColorStop(0, `rgba(150,185,255,${0.55 * bi})`);
-        tint.addColorStop(0.45, `rgba(110,150,255,${0.3 * bi})`);
-        tint.addColorStop(1, "rgba(110,150,255,0)");
+        tint.addColorStop(0, `rgba(125,151,189,${0.55 * bi})`);
+        tint.addColorStop(0.45, `rgba(90,120,155,${0.3 * bi})`);
+        tint.addColorStop(1, "rgba(90,120,155,0)");
         x!.fillStyle = tint; x!.fillRect(0, 0, W, H);
         x!.restore();
       }
@@ -173,14 +173,14 @@ export default function Wordmark() {
         x!.font = `${Math.max(9, cell * 1.3)}px ${FONT_FAMILY}`;
         for (const s of dust) {
           const a = (0.15 + 0.3 * (0.5 + 0.5 * Math.sin(t / 900 + s.p))) * da;
-          x!.fillStyle = `rgba(200,205,220,${a})`;
+          x!.fillStyle = `rgba(219,230,245,${a})`;
           x!.fillText(s.g, s.x, s.y);
         }
       }
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vy -= 0.02; s.life -= 0.018;
         if (s.life <= 0) { sparks.splice(i, 1); continue; }
-        x!.fillStyle = `rgba(210,215,235,${s.life * 0.7})`;
+        x!.fillStyle = `rgba(230,236,245,${s.life * 0.7})`;
         x!.fillText(s.g, s.x, s.y);
       }
 

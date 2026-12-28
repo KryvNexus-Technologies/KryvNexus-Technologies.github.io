@@ -1951,12 +1951,12 @@ export default function LumenCinch(props: LumenCinchProps) {
         <div
             ref={rootRef}
             style={{
-                position: "absolute",
-                inset: 0,
+                position: "relative",
                 width: "100%",
                 height: "100%",
-                overflow: "hidden",
+                aspectRatio: `${REF_W} / ${REF_H}`,
                 ...style,
+                overflow: "hidden",
                 background: gpu ? undefined : background,
                 touchAction: "pan-y",
             }}

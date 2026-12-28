@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Delivered by Originkit · stack: nextjs · styling: tailwind
 "use client";
-// KRYV-NEXUS footer terminal animation — transparent background, cyan company color.
+// KRYV-NEXUS footer terminal animation — muted steel stream on near-black.
 import * as OkReact from "react";
 
 function dynamic(load: any, options?: { loading?: any }): any {
@@ -31,25 +31,25 @@ export default function FooterBg() {
   return (
     <div className="vfoot-bg" aria-hidden="true" data-originkit-motion-priority="low">
       <GlowingHourglassShaped
-        background="transparent"
-        baseColor="#22d3ee"
-        accentColor="#06b6d4"
-        speed={40}
+        background="#020409"
+        baseColor="#dbe6f5"
+        accentColor="#7d97bd"
+        speed={30}
         scale={130}
         density={200}
         pinch={41}
-        fringe={100}
+        fringe={30}
         placement={{ x: 0, y: 0, tilt: 0, angle: -180 }}
         advanced={{
-          dust: 88, haze: 4, lean: 100, push: 4, seed: 22, bloom: 65, grain: 12, lanes: 41,
-          stars: 50, twist: 2, fibres: 175, waistY: 50, breathe: 6, defocus: 100, flicker: 30,
-          exposure: 85, vignette: 0, cyanShare: 100, flowSpeed: 40, occupancy: 54,
+          dust: 88, haze: 60, lean: 100, push: 4, seed: 22, bloom: 40, grain: 12, lanes: 41,
+          stars: 50, twist: 2, fibres: 175, waistY: 50, breathe: 6, defocus: 180, flicker: 30,
+          exposure: 55, vignette: 0, cyanShare: 0, flowSpeed: 30, occupancy: 54,
           pushRadius: 20, streakWidth: 1, violetShare: 0, streakLength: 27, breathePeriod: 6000,
-          coreColor: "#22d3ee",
-          midColor: "#06b6d4",
-          hazeColor: "transparent",
-          dustColor: "#22d3ee",
-          violetColor: "#06b6d4",
+          coreColor: "#dbe6f5",
+          midColor: "#7d97bd",
+          hazeColor: "#2c3e5c",
+          dustColor: "#dbe6f5",
+          violetColor: "#7d97bd",
         } as any}
         style={{ width: "100%", height: "100%" }}
       />
