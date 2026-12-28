@@ -1022,3 +1022,74 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
 
   init();
 })();
+
+/* ---------- Liquid Glass Clocks (Originkit) ---------- */
+(function() {
+  function getTimeInTz(offsetMinutes) {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + offsetMinutes * 60000);
+  }
+  function drawClock(canvas, offsetMin) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 10;
+    const t = getTimeInTz(offsetMin);
+    const h = t.getHours() % 12;
+    const m = t.getMinutes();
+    const s = t.getSeconds() + t.getMilliseconds()/1000;
+    ctx.clearRect(0,0,W,H);
+    // background
+    ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+    // glass body
+    const grad = ctx.createRadialGradient(cx,cy,R*0.3,cx,cy,R);
+    grad.addColorStop(0,'rgba(17,24,39,0.9)');
+    grad.addColorStop(1,'rgba(0,0,0,0.95)');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
+    // rim
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(61,117,152,0.9)'; ctx.stroke();
+    // markers
+    for (let i=0;i<12;i++){
+      const a = (i*30-90)*Math.PI/180;
+      const x1 = cx+Math.cos(a)*(R-8), y1=cy+Math.sin(a)*(R-8);
+      const x2 = cx+Math.cos(a)*(R-2), y2=cy+Math.sin(a)*(R-2);
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.lineWidth=2; ctx.strokeStyle='rgba(127,184,214,0.7)'; ctx.stroke();
+    }
+    // hour hand
+    const ha = ((h+m/60)*30-90)*Math.PI/180;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(ha);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R*0.5,0);
+    ctx.lineWidth=R*0.06; ctx.lineCap='round'; ctx.strokeStyle='#4ade80'; ctx.stroke();
+    ctx.restore();
+    // minute hand
+    const ma = (m*6+s/60*6-90)*Math.PI/180;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(ma);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R*0.75,0);
+    ctx.lineWidth=R*0.04; ctx.lineCap='round'; ctx.strokeStyle='#4ade80'; ctx.stroke();
+    ctx.restore();
+    // second hand
+    const sa = (s*6-90)*Math.PI/180;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(sa);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R*0.85,0);
+    ctx.lineWidth=1.5; ctx.lineCap='round'; ctx.strokeStyle='#fa7319'; ctx.stroke();
+    ctx.restore();
+    // hub
+    ctx.beginPath(); ctx.arc(cx,cy,R*0.04,0,Math.PI*2); ctx.fillStyle='#4ade80'; ctx.fill();
+    // time text
+    const hh = String(t.getHours()).padStart(2,'0');
+    const mm = String(t.getMinutes()).padStart(2,'0');
+    const ss = String(t.getSeconds()).padStart(2,'0');
+    ctx.font = 'bold 16px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#fff'; ctx.textAlign='center';
+    ctx.fillText(hh+':'+mm+':'+ss, cx, cy + R*0.35);
+  }
+  function init() {
+    const c1 = document.getElementById('clock-emmad');
+    const c2 = document.getElementById('clock-vineeta');
+    if (!c1 || !c2) return;
+    const tick = () => { drawClock(c1, 300); drawClock(c2, 330); };
+    tick(); setInterval(tick, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
