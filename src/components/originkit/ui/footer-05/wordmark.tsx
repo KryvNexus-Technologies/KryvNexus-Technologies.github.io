@@ -5,7 +5,7 @@
 // Ported from the "This footer section" project's site.js. Pauses with the page's motion gate.
 import { useEffect, useRef } from "react";
 
-const WORD = "KRYV-NEXUS";
+const WORD = "KRYV";
 const FONT_FAMILY = `"JetBrains Mono", "Fira Code", "Courier New", monospace`;
 
 type Pt = { x: number; y: number; top: boolean; g: string; ox: number; oy: number; rv: number };
