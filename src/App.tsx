@@ -1,4 +1,4 @@
-import { useState } from "react";
+import Footer05 from "@/components/originkit/footer-05";
 import "./App.css";
 
 const navLinks = [
@@ -343,53 +343,7 @@ function Links() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="bg-gray-900 border-t border-gray-800 py-12">
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-        <div className="text-gray-400">
-          © {new Date().getFullYear()} KRYV-NEXUS Technologies. All rights reserved.
-        </div>
-        <div className="flex gap-6 text-gray-500">
-          <a href="#home" className="hover:text-white transition-colors">Home</a>
-          <a href="#about" className="hover:text-white transition-colors">About</a>
-          <a href="#team" className="hover:text-white transition-colors">Team</a>
-          <a href="#projects" className="hover:text-white transition-colors">Projects</a>
-          <a href="#links" className="hover:text-white transition-colors">Contact</a>
-        </div>
-        <div className="flex gap-4 text-gray-500">
-          <a href="https://github.com/KryvNexus-Technologies" target="_blank" rel="noopener noreferrer" className="hover:text-green-400 transition-colors">
-            GitHub
-          </a>
-          <a href="https://discord.gg/ZFPyKPnS8S" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">
-            Discord
-          </a>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 export default function App() {
-  const [activeSection, setActiveSection] = useState("#home");
-
-  const handleScroll = () => {
-    const sections = ["#home", "#about", "#team", "#projects", "#clocks", "#links"];
-    for (const section of sections) {
-      const el = document.querySelector(section);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 150 && rect.bottom >= 150) {
-          setActiveSection(section);
-          break;
-        }
-      }
-    }
-  };
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  window.addEventListener("scroll", handleScroll);
-
   return (
     <div className="min-h-screen bg-black text-white selection:bg-green-500/30">
       <Nav />
@@ -401,7 +355,7 @@ export default function App() {
         <Projects />
         <Clocks />
         <Links />
-        <Footer />
+        <Footer05 />
       </main>
     </div>
   );
