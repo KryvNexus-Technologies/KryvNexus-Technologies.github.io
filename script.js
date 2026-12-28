@@ -1103,4 +1103,3 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-'@
