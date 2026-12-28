@@ -38,10 +38,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
 
   const color = '#4ade80';
   const rounded = 24;
-  const thickness = 6;
+  const thickness = 3;
   const borderSize = 50;   // 50% — only half the border is lit
-  const glow = 100;
-  const speed = 16;
+  const glow = 80;
+  const speed = 8;
   const movement = 'continuous';
 
   // --- helpers ported from Originkit ---
@@ -329,25 +329,29 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
 
   // Config — matches your Originkit Globe props
   const speed = 2;
-  const dots = { color: '#d1d5db', size: 5, density: 8, allDots: false };
+  const dots = { color: '#4ade80', size: 5, density: 8, allDots: false };
   const fill = 'dots';
   const scale = 8;
   const stopOnHover = true;
   const markerConfig = {
     markers: [
-      { lat: 33.7, lng: 73.1 },   // Pakistan — Emmad
-      { lat: 22.3, lng: 77.5 },   // India — Vineeta
+      { lat: 33.6007, lng: 73.0679, name: 'Emmad Safdar' },   // Rawalpindi, Pakistan
+      { lat: 20.5937, lng: 78.9629, name: 'Vineeta Arya' },   // India
     ],
     color: '#4ade80',
-    size: 40,
+    size: 60,
   };
   const direction = 'left';
   const initialLatitude = 23;
-  const initialLongitude = -23;
-  const oceanColor = '#000000';
-  const outlineColor = '#ffffff';
+  // Longitude that faces the camera at load. With latLngToPosition
+  // (z = cos(lat)cos(lng)) and the camera on +Z, longitude L faces the
+  // camera when rotation.y = -L, so we store the value we want to see:
+  // ~76°E = midpoint of Rawalpindi (73.07) and India center (78.96).
+  const initialLongitude = 76;
+  const oceanColor = '#050505';
+  const outlineColor = '#4ade80';
   const showOutline = true;
-  const graticuleColor = '#D4D4D4';
+  const graticuleColor = '#1f2937';
   const showGrid = true;
   const outlineWidth = 1;
   const dragSpeed = 5;
@@ -451,7 +455,19 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     return simplified.length >= 2 ? simplified : ring;
   }
 
+  // Loading / fallback state
+  const loader = document.createElement('div');
+  loader.className = 'globe-loading';
+  loader.textContent = 'Loading globe…';
+  container.appendChild(loader);
+
+  function showFallback(msg) {
+    loader.textContent = msg;
+    loader.classList.add('globe-fallback');
+  }
+
   async function init() {
+    try {
     const rect = container.getBoundingClientRect();
     const containerWidth = rect.width || 400;
     const containerHeight = rect.height || 400;
@@ -573,13 +589,108 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       }
     }
 
-    // Load land data
-    try {
-      const response = await fetch(
-        'https://raw.githubusercontent.com/martynafford/natural-earth-geojson/refs/heads/master/50m/physical/ne_50m_land.json'
+    // Render base globe (ocean + grid + markers) immediately, land data async
+    // Camera on +Z: longitude L faces camera when rotation.y = -L,
+    // latitude is centered when rotation.x = +lat.
+    // Euler order YXZ: yaw (spin) is applied in world space, so the globe
+    // spins left-to-right around the vertical axis and never tumbles.
+    globeGroupObj.rotation.order = 'YXZ';
+    globeGroupObj.rotation.y = (-initialLongitude * Math.PI) / 180;
+    globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
+    scene.add(globeGroupObj);
+    globeGroupObj.add(oceanMesh);
+    if (showGrid && graticuleRgba.a > 0) {
+      globeGroupObj.add(graticuleGroup);
+    }
+    updateMarkers();
+    markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
+
+    rotation.x = (initialLatitude * Math.PI) / 180;
+    rotation.y = (-initialLongitude * Math.PI) / 180;
+    targetRotation.x = rotation.x;
+    targetRotation.y = rotation.y;
+
+    const smoothingN = Math.max(0, Math.min(1, 8 / 10));
+    lerpFactor = smoothingN === 0 ? 1 : 0.4 + (smoothingN / 1) * (0.03 - 0.4);
+    velocityDecay = smoothingN === 0 ? 1 : 0.7 + (smoothingN / 1) * (0.96 - 0.7);
+
+    renderer.render(scene, camera);
+    canvas.style.opacity = '1';
+    canvas.style.visibility = 'visible';
+    animate();
+
+    // Debug helper: set rotation and force a render
+    window.__setGlobeRotation = (latDeg, lngDeg) => {
+      rotation.x = (latDeg * Math.PI) / 180;
+      rotation.y = (-lngDeg * Math.PI) / 180;
+      targetRotation.x = rotation.x;
+      targetRotation.y = rotation.y;
+      globeGroupObj.rotation.x = rotation.x;
+      globeGroupObj.rotation.y = rotation.y;
+      renderer.render(scene, camera);
+    };
+
+    // Resize observer
+    const ro = new ResizeObserver(() => {
+      const newWidth = container.clientWidth || container.offsetWidth || 400;
+      const newHeight = container.clientHeight || container.offsetHeight || 400;
+      camera.aspect = newWidth / newHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(newWidth, newHeight);
+      const newCameraDistance = 2.5 / scaleMultiplier;
+      camera.position.set(0, 0, newCameraDistance);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    });
+    ro.observe(container);
+
+    // Mouse interaction
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      velocity.x = 0;
+      velocity.y = 0;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const sensitivity = (() => {
+        const clamped = Math.max(0, Math.min(10, dragSpeed));
+        return 0.001 + (clamped / 10) * (0.02 - 0.001);
+      })();
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      // Horizontal mouse movement spins the globe left/right (y axis),
+      // vertical movement tilts it (x axis).
+      targetRotation.y += dx * sensitivity;
+      targetRotation.x += dy * sensitivity;
+      targetRotation.x = Math.max(
+        -Math.PI / 2,
+        Math.min(Math.PI / 2, targetRotation.x)
       );
+      velocity.y = dx * sensitivity * 0.3;
+      velocity.x = dy * sensitivity * 0.3;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    window.__globeStage = 'base-rendered';
+
+    // Load land data (110m = smaller/faster than 50m; with timeout fallback)
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      const response = await fetch(
+        'https://raw.githubusercontent.com/martynafford/natural-earth-geojson/refs/heads/master/110m/physical/ne_110m_land.json',
+        { signal: controller.signal }
+      );
+      clearTimeout(timeout);
       if (!response.ok) throw new Error('Failed to load land data');
       const landFeatures = await response.json();
+      loader.remove();
 
       if (showOutline && outlineRgba.a > 0) {
         const outlineColorObj = new THREE.Color(outlineColor);
@@ -726,79 +837,19 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       }
 
       updateMarkers();
+      markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
+      globeGroupObj.add(continentOutlineGroup);
+      renderer.render(scene, camera);
+      window.__globeStage = 'land-loaded';
     } catch (err) {
       console.error('Globe load error:', err);
+      showFallback('Globe data unavailable — check your connection. The rest of the site still works.');
     }
-
-    globeGroupObj.rotation.y = (initialLongitude * Math.PI) / 180;
-    globeGroupObj.rotation.x = (initialLatitude * Math.PI) / 180;
-    scene.add(globeGroupObj);
-    globeGroupObj.add(oceanMesh);
-    if (showGrid && graticuleRgba.a > 0) {
-      globeGroupObj.add(graticuleGroup);
+    } catch (err) {
+      window.__globeError = String(err && err.stack || err);
+      console.error('Globe init error:', err);
+      showFallback('Globe failed to start.');
     }
-    globeGroupObj.add(continentOutlineGroup);
-    markerMeshes.forEach((mesh) => globeGroupObj.add(mesh));
-
-    rotation.x = (initialLongitude * Math.PI) / 180;
-    rotation.y = (initialLatitude * Math.PI) / 180;
-    targetRotation.x = rotation.x;
-    targetRotation.y = rotation.y;
-
-    const smoothingN = Math.max(0, Math.min(1, 8 / 10));
-    lerpFactor = smoothingN === 0 ? 1 : 0.4 + (smoothingN / 1) * (0.03 - 0.4);
-    velocityDecay = smoothingN === 0 ? 1 : 0.7 + (smoothingN / 1) * (0.96 - 0.7);
-
-    renderer.render(scene, camera);
-    canvas.style.opacity = '1';
-    canvas.style.visibility = 'visible';
-
-    animate();
-
-    // Resize observer
-    const ro = new ResizeObserver(() => {
-      const newWidth = container.clientWidth || container.offsetWidth || 400;
-      const newHeight = container.clientHeight || container.offsetHeight || 400;
-      camera.aspect = newWidth / newHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(newWidth, newHeight);
-      const newCameraDistance = 2.5 / scaleMultiplier;
-      camera.position.set(0, 0, newCameraDistance);
-      camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
-    });
-    ro.observe(container);
-
-    // Mouse interaction
-    canvas.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      velocity.x = 0;
-      velocity.y = 0;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-    });
-    document.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      const sensitivity = (() => {
-        const clamped = Math.max(0, Math.min(10, dragSpeed));
-        return 0.001 + (clamped / 10) * (0.02 - 0.001);
-      })();
-      const dx = e.clientX - lastMouseX;
-      const dy = e.clientY - lastMouseY;
-      targetRotation.x += dx * sensitivity;
-      targetRotation.y += dy * sensitivity;
-      targetRotation.y = Math.max(
-        -Math.PI / 2,
-        Math.min(Math.PI / 2, targetRotation.y)
-      );
-      velocity.x = dx * sensitivity * 0.3;
-      velocity.y = dy * sensitivity * 0.3;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-    });
-    document.addEventListener('mouseup', () => {
-      isDragging = false;
-    });
   }
 
   function positionsFromArray(arr) {
@@ -807,6 +858,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       points.push(new THREE.Vector3(arr[i], arr[i + 1], arr[i + 2]));
     }
     return points;
+  }
+
+  function pointsFromArray(arr) {
+    return positionsFromArray(arr);
   }
 
   function positionsToVector3(points) {
@@ -818,12 +873,17 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       if (globeGroupObj) globeGroupObj.remove(mesh);
     });
     markerMeshes = [];
+    // Clear existing name labels
+    container.querySelectorAll('.globe-marker-label').forEach((el) => el.remove());
     if (markerConfig.markers && markerConfig.markers.length > 0) {
-      const markerSize = 0.01 * markerConfig.size;
+      // Tiny dots: 2% of globe radius, no glow spheres
+      const markerSize = 0.02;
       const markerGeometry = new THREE.SphereGeometry(markerSize, 16, 16);
       const markerColorObj = new THREE.Color(markerConfig.color);
       const markerMaterial = new THREE.MeshBasicMaterial({
         color: markerColorObj,
+        transparent: true,
+        opacity: 0.9,
       });
       markerConfig.markers.forEach((marker) => {
         if (
@@ -844,7 +904,25 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
         );
         globeGroupObj.add(markerMesh);
         markerMeshes.push(markerMesh);
+
+        // Name label anchored to this marker (screen-projected each frame)
+        if (marker.name) {
+          const label = document.createElement('div');
+          label.className = 'globe-marker-label';
+          label.textContent = marker.name;
+          // Stagger: first marker's label sits higher so overlapping
+          // markers (Pakistan/India are close) never cover each other
+          label.dataset.level = String(markerConfig.markers.indexOf(marker));
+          container.appendChild(label);
+          markerMesh.userData.label = label;
+          markerMesh.userData.basePos = new THREE.Vector3(
+            pos.x * globeRadius, pos.y * globeRadius, pos.z * globeRadius
+          );
+        }
       });
+
+      // Arc removed per request — dots only. Keep group handle for debugging.
+      window.__globeGroup = globeGroupObj;
     }
   }
 
@@ -855,9 +933,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     if (
       !isDragging &&
       rotationSpeed !== 0 &&
+      !window.__rotPaused &&
       (!stopOnHover || !isHovering)
     ) {
-      targetRotation.x += rotationSpeed * 0.01;
+      targetRotation.y += rotationSpeed * 0.01;
       needsRender = true;
     }
 
@@ -865,9 +944,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       if (Math.abs(velocity.x) > threshold || Math.abs(velocity.y) > threshold) {
         targetRotation.x += velocity.x;
         targetRotation.y += velocity.y;
-        targetRotation.y = Math.max(
+        // Tilt (x) is clamped; yaw (y) wraps freely so spin never stalls
+        targetRotation.x = Math.max(
           -Math.PI / 2,
-          Math.min(Math.PI / 2, targetRotation.y)
+          Math.min(Math.PI / 2, targetRotation.x)
         );
         velocity.x *= velocityDecay;
         velocity.y *= velocityDecay;
@@ -887,9 +967,10 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
     ) {
       rotation.x += dx * lerpFactor;
       rotation.y += dy * lerpFactor;
-      rotation.y = Math.max(
+      // Tilt (x) clamped to a hemisphere; yaw (y) rotates freely 360°
+      rotation.x = Math.max(
         -Math.PI / 2,
-        Math.min(Math.PI / 2, rotation.y)
+        Math.min(Math.PI / 2, rotation.x)
       );
       needsRender = true;
     }
@@ -899,9 +980,30 @@ document.querySelectorAll('section, .fade-in').forEach((el) => {
       rotationSpeed !== 0 ||
       isDragging
     ) {
-      globeGroupObj.rotation.y = rotation.x;
-      globeGroupObj.rotation.x = rotation.y;
+      globeGroupObj.rotation.x = rotation.x;
+      globeGroupObj.rotation.y = rotation.y;
       renderer.render(scene, camera);
+
+      // Update marker name labels from projected screen positions
+      const rectG = container.getBoundingClientRect();
+      markerMeshes.forEach((mesh) => {
+        const label = mesh.userData.label;
+        if (!label) return;
+        const v = mesh.userData.basePos.clone().applyEuler(globeGroupObj.rotation);
+        // Push label slightly above the surface along its normal
+        v.multiplyScalar(1 + 0.06 / globeRadius);
+        v.project(camera);
+        const behind = v.z > 1;
+        const sx = (v.x * 0.5 + 0.5) * rectG.width;
+        const sy = (-v.y * 0.5 + 0.5) * rectG.height;
+        if (behind || sx < -80 || sx > rectG.width + 80) {
+          label.style.opacity = '0';
+        } else {
+          label.style.opacity = '1';
+          label.style.left = sx + 'px';
+          label.style.top = sy + 'px';
+        }
+      });
     }
 
     const hasVelocity =
