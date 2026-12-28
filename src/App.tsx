@@ -6,15 +6,17 @@ const navLinks = [
   { href: "#about", label: "About" },
   { href: "#team", label: "Team" },
   { href: "#projects", label: "Projects" },
-  { href: "#clocks", label: "Live Time" },
-  { href: "#links", label: "Contact" },
+  { href: "#status", label: "Status" },
+  { href: "#research", label: "Research" },
+  { href: "#skills", label: "Skills" },
+  { href: "#links", label: "Links" },
 ];
 
 function Nav() {
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 border-b border-white/10 bg-black/80 backdrop-blur-md">
+    <nav className="fixed top-0 left-0 w-full z-50 border-b border-green-400/20 bg-[#050505]">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="#home" className="flex items-center gap-2 text-xl font-bold tracking-tighter text-green-400">
+        <a href="#home" className="flex items-center gap-2 text-xl font-bold tracking-tighter text-[#4ade80] font-mono">
           KRYV<span className="text-white">-NEXUS</span>
         </a>
         <div className="hidden md:flex gap-8 items-center">
@@ -22,13 +24,13 @@ function Nav() {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm font-medium text-gray-300 hover:text-white transition-colors"
+              className="text-sm font-medium text-gray-400 hover:text-[#4ade80] transition-colors font-mono"
             >
               {l.label}
             </a>
           ))}
         </div>
-        <div className="text-xs text-gray-500 hidden md:block">KRYV-NEXUS Technologies</div>
+        <div className="text-xs text-gray-500 hidden md:block font-mono">KRYV-NEXUS Technologies</div>
       </div>
     </nav>
   );
@@ -36,24 +38,23 @@ function Nav() {
 
 function Hero() {
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,CnRoZQ==')] opacity-5 pointer-events-none" />
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#050505]">
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-        <span className="inline-block px-4 py-1.5 rounded-full border border-green-500/30 bg-green-500/10 text-green-400 text-xs font-mono tracking-widest uppercase mb-6">
+        <span className="inline-block px-4 py-1.5 rounded border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] text-xs font-mono tracking-widest uppercase mb-6">
           KRYV-NEXUS Technologies
         </span>
-        <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight">
+        <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 tracking-tight font-mono">
           Privacy-first, <br />
           Open-source ecosystem.
         </h1>
-        <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
+        <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto font-mono">
           Innovation doesn't stop at borders. Built in Islamabad / Rawalpindi, Pakistan.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="#projects" className="px-8 py-3 bg-green-500 hover:bg-green-400 text-black font-bold rounded-lg transition-colors">
+          <a href="#projects" className="px-8 py-3 bg-[#4ade80] hover:bg-[#4ade80]/90 text-black font-bold rounded-none transition-colors font-mono border border-transparent">
             View Projects
           </a>
-          <a href="https://github.com/KryvNexus-Technologies" target="_blank" rel="noopener noreferrer" className="px-8 py-3 border border-gray-600 text-white hover:bg-white/10 rounded-lg transition-colors">
+          <a href="https://github.com/KryvNexus-Technologies" target="_blank" rel="noopener noreferrer" className="px-8 py-3 border border-[#4ade80] text-[#4ade80] hover:bg-[#4ade80]/10 rounded-none transition-colors font-mono">
             GitHub Org
           </a>
         </div>
@@ -71,13 +72,13 @@ function Stats() {
     { number: "Privacy", label: "Focus" },
   ];
   return (
-    <section className="bg-gray-900 border-y border-gray-800 py-12">
+    <section className="bg-[#050505] border-y border-[#4ade80]/20 py-12">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 text-center">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 text-center">
           {stats.map((s) => (
-            <div key={s.label} className="p-4">
-              <span className="text-2xl md:text-3xl font-bold text-green-400 block mb-1">{s.number}</span>
-              <span className="text-sm text-gray-400 uppercase tracking-wider">{s.label}</span>
+            <div key={s.label} className="p-4 border border-[#4ade80]/10">
+              <span className="text-2xl md:text-3xl font-bold text-[#4ade80] block mb-1 font-mono">{s.number}</span>
+              <span className="text-xs text-gray-500 uppercase tracking-wider font-mono">{s.label}</span>
             </div>
           ))}
         </div>
@@ -88,19 +89,18 @@ function Stats() {
 
 function About() {
   return (
-    <section id="about" className="py-20 bg-black">
+    <section id="about" className="py-20 bg-[#050505]">
       <div className="max-w-4xl mx-auto px-6">
-        <h2 className="text-3xl font-bold text-white mb-8">About KRYV-NEXUS Technologies</h2>
-        <p className="text-gray-300 leading-relaxed mb-6">
-          Build fast, private, understandable, useful technology. No telemetry, no ads, no spying.
-          Local-first, offline-first. Made in Pakistan, for Pakistan, aiming beyond borders.
+        <h2 className="text-3xl font-bold text-white mb-8 font-mono">About KRYV-NEXUS Technologies</h2>
+        <p className="text-gray-300 leading-relaxed mb-6 font-mono">
+          Build fast, private, understandable, useful technology. No telemetry, no ads, no spying. Local-first, offline-first. Made in Pakistan, for Pakistan, aiming beyond borders.
         </p>
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 mt-8">
-          <p className="text-gray-300 mb-2">
-            <strong className="text-white">Location:</strong> Islamabad / Rawalpindi, Pakistan
+        <div className="bg-[#0a0a0a] border border-[#4ade80]/20 rounded-none p-6 mt-8">
+          <p className="text-gray-300 mb-2 font-mono">
+            <strong className="text-[#4ade80]">Location:</strong> Islamabad / Rawalpindi, Pakistan
           </p>
-          <p className="text-gray-300">
-            <strong className="text-white">Founded:</strong> 2026
+          <p className="text-gray-300 font-mono">
+            <strong className="text-[#4ade80]">Founded:</strong> 2026
           </p>
         </div>
       </div>
@@ -111,7 +111,6 @@ function About() {
 function Team() {
   const members = [
     {
-      avatar: "E",
       name: "Emmad Safdar",
       role: "Founder & Co-Lead",
       location: "Pakistan",
@@ -120,7 +119,6 @@ function Team() {
       github: "https://github.com/emmadleo9",
     },
     {
-      avatar: "V",
       name: "Vineeta Arya",
       role: "Co-Lead",
       location: "India",
@@ -130,28 +128,25 @@ function Team() {
     },
   ];
   return (
-    <section id="team" className="py-20 bg-gray-900 border-y border-gray-800">
+    <section id="team" className="py-20 bg-[#0a0a0a] border-y border-[#4ade80]/20">
       <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-3xl font-bold text-white mb-8 text-center">Team</h2>
-        <p className="text-gray-400 text-center mb-12 max-w-2xl mx-auto">
-          Co-led by two builders proving innovation doesn't stop at borders.
+        <h2 className="text-3xl font-bold text-white mb-8 text-center font-mono">Team</h2>
+        <p className="text-gray-400 text-center mb-12 max-w-2xl mx-auto font-mono">
+          Two teen builders from Pakistan and India proving innovation doesn't stop at borders.
         </p>
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-6">
           {members.map((m) => (
-            <div key={m.name} className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 hover:border-green-500/50 transition-colors">
-              <div className="w-12 h-12 rounded-full bg-green-500/20 border border-green-500/50 flex items-center justify-center text-green-400 text-xl font-bold mb-4">
-                {m.avatar}
-              </div>
-              <h3 className="text-xl font-bold text-white mb-1">{m.name}</h3>
-              <p className="text-green-400 text-sm font-medium mb-3">{m.role}</p>
-              <p className="text-gray-400 text-sm mb-3">{m.bio}</p>
-              <p className="text-gray-500 text-xs mb-4">
-                <strong>Owns:</strong> {m.owns}
+            <div key={m.name} className="border border-[#4ade80]/20 rounded-none p-6 hover:border-[#4ade80] transition-colors group">
+              <h3 className="text-xl font-bold text-[#4ade80] mb-1 font-mono">{m.name}</h3>
+              <p className="text-gray-400 text-sm font-medium mb-3 font-mono">{m.role}</p>
+              <p className="text-gray-300 text-sm mb-3 font-mono">{m.bio}</p>
+              <p className="text-gray-500 text-xs mb-4 font-mono">
+                <strong className="text-[#4ade80]">Owns:</strong> {m.owns}
               </p>
-              <p className="text-gray-500 text-sm mb-4">
-                <strong>Location:</strong> {m.location}
+              <p className="text-gray-500 text-sm mb-4 font-mono">
+                <strong className="text-[#4ade80]">Location:</strong> {m.location}
               </p>
-              <a href={m.github} target="_blank" rel="noopener noreferrer" className="text-sm text-green-400 hover:text-green-300 underline underline-offset-2">
+              <a href={m.github} target="_blank" rel="noopener noreferrer" className="text-sm text-[#4ade80] hover:text-white underline underline-offset-2 font-mono">
                 GitHub →
               </a>
             </div>
@@ -167,54 +162,50 @@ function Projects() {
     {
       title: "Krynara-OS",
       status: "FEATURED · IN DEVELOPMENT",
-      statusColor: "text-green-400",
-      desc: "Privacy-first operating system built from scratch. Bootloader, kernel, gateway, firewall.",
-      tags: ["OS", "Bootloader", "Kernel", "Rust", "Buildroot"],
+      desc: "Privacy-focused operating system. Like Windows / Android, but ours. Run on ANY device, even old weak devices: 2GB RAM / 16GB storage minimum. Privacy-first, open-source, local-first, offline-first, firewall=on by default, no telemetry.",
+      tags: ["OS", "Bootloader", "Kernel", "Buildroot", "Rust"],
+      featured: true,
     },
     {
       title: "Kryvnox VPN",
       status: "IN DEVELOPMENT",
-      statusColor: "text-yellow-400",
-      desc: "WireGuard-based VPN client focused on privacy and simplicity.",
-      tags: ["VPN", "WireGuard", "Networking", "Go"],
+      desc: "Fast, secure VPN focused on practical privacy. Built around WireGuard for low overhead, strong performance, everyday use. Experimental Flutter client, ARMv7 / ARM64 builds.",
+      tags: ["VPN", "WireGuard", "Networking", "Flutter"],
     },
     {
       title: "KryvHive / KryvGrid",
       status: "CONCEPT",
-      statusColor: "text-blue-400",
-      desc: "Distributed computing grid and hive-mind task orchestration.",
-      tags: ["Distributed", "Grid", "Concept", "Rust"],
+      desc: "Take dead / old devices and make them work together as one swarm. Lots of small old devices = one super-computer. RAM Pool + Storage Pool. Public name: KRYVHIVE, Engine inside: KRYVGRID. Show as CONCEPT, not launched.",
+      tags: ["Concept", "Swarm", "Grid", "Distributed"],
     },
     {
       title: "Privacy Network Research",
       status: "RESEARCH",
-      statusColor: "text-purple-400",
-      desc: "Research into privacy-preserving network protocols and anonymity.",
-      tags: ["Research", "Privacy", "Cryptography"],
+      desc: "Original research: Does VPN alone protect identity? Topics: DNS leaks, fingerprinting after tunnel, volunteer mesh networks, MAC vs IMEI, Responsible systems.",
+      tags: ["Research", "Privacy", "DNS", "Fingerprinting"],
     },
     {
       title: "Kryvnex Browser",
       status: "IN DEVELOPMENT",
-      statusColor: "text-yellow-400",
-      desc: "Privacy-first web browser with built-in tracker and ad blocking.",
+      desc: "Privacy-first web browser built for the Krynara-OS ecosystem. No telemetry, no ads, no tracking. Local-first, offline-capable where possible.",
       tags: ["Browser", "Privacy", "TypeScript", "Electron"],
     },
   ];
   return (
-    <section id="projects" className="py-20 bg-black">
+    <section id="projects" className="py-20 bg-[#050505]">
       <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-3xl font-bold text-white mb-8 text-center">Projects</h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {projects.map((p) => (
-            <article key={p.title} className="bg-gray-900 border border-gray-800 rounded-xl p-6 hover:border-green-500/50 transition-colors">
-              <span className={`text-xs font-bold uppercase tracking-wider px-2 py-1 rounded bg-green-500/10 ${p.statusColor} mb-4 block`}>
+        <h2 className="text-3xl font-bold text-white mb-8 text-center font-mono">Projects</h2>
+        <div className="grid lg:grid-cols-3 gap-6">
+          {projects.map((p, i) => (
+            <article key={p.title} className={`border border-[#4ade80]/20 rounded-none p-6 hover:border-[#4ade80] transition-colors ${p.featured ? "lg:col-span-2 border-[#4ade80]/40" : ""}`}>
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-none border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] mb-4 block font-mono">
                 {p.status}
               </span>
-              <h3 className="text-xl font-bold text-white mb-3">{p.title}</h3>
-              <p className="text-gray-400 text-sm mb-4">{p.desc}</p>
+              <h3 className="text-xl font-bold text-white mb-3 font-mono">{p.title}</h3>
+              <p className="text-gray-400 text-sm mb-4 font-mono leading-relaxed">{p.desc}</p>
               <div className="flex flex-wrap gap-2">
                 {p.tags.map((t) => (
-                  <span key={t} className="text-[10px] px-2 py-1 rounded border border-gray-700 bg-gray-800 text-gray-400">
+                  <span key={t} className="text-[10px] px-2 py-1 rounded-none border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] text-xs font-mono">
                     {t}
                   </span>
                 ))}
@@ -227,44 +218,110 @@ function Projects() {
   );
 }
 
-function getTimeInTz(offsetMinutes: number) {
-  const now = new Date();
-  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  return new Date(utc + offsetMinutes * 60000);
+function StatusTracker() {
+  const steps = [
+    { num: "0", label: "Folder + README", done: true },
+    { num: "1", label: "Bootloader — GRUB2, dual UEFI + BIOS, QEMU BIOS PASS + UEFI PASS", done: true },
+    { num: "2", label: "Kernel — NEXT", done: false },
+    { num: "3", label: "Buildroot — NEXT", done: false },
+    { num: "4", label: "Integration + QEMU full boot — NEXT", done: false },
+  ];
+  return (
+    <section id="status" className="py-20 bg-[#0a0a0a] border-y border-[#4ade80]/20">
+      <div className="max-w-4xl mx-auto px-6">
+        <h2 className="text-3xl font-bold text-white mb-8 text-center font-mono">Krynara-OS Status Tracker</h2>
+        <div className="space-y-4">
+          {steps.map((s) => (
+            <div key={s.num} className="flex items-center gap-4 border-b border-[#4ade80]/10 pb-4 font-mono">
+              <span className={`w-8 text-center ${s.done ? "text-[#4ade80]" : "text-gray-600"}`}>
+                {s.done ? "✅" : "⏳"}
+              </span>
+              <span className="text-sm text-gray-300">{s.num}</span>
+              <span className="text-sm text-gray-300">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
-function Clocks() {
-  const [time1, setTime1] = useState<string>("--:--:--");
-  const [time2, setTime2] = useState<string>("--:--:--");
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const interval = setInterval(() => {
-    const t1 = getTimeInTz(300);
-    const t2 = getTimeInTz(330);
-    setTime1(`${String(t1.getHours()).padStart(2, "0")}:${String(t1.getMinutes()).padStart(2, "0")}:${String(t1.getSeconds()).padStart(2, "0")}`);
-    setTime2(`${String(t2.getHours()).padStart(2, "0")}:${String(t2.getMinutes()).padStart(2, "0")}:${String(t2.getSeconds()).padStart(2, "0")}`);
-  }, 1000);
-
+function Research() {
+  const cards = [
+    {
+      title: "Beyond VPNs",
+      desc: "Examining DNS leaks and fingerprinting that may remain after tunnel.",
+    },
+    {
+      title: "Volunteer networks",
+      desc: "Studying shared-bandwidth models similar to community relay networks.",
+    },
+    {
+      title: "MAC vs IMEI",
+      desc: "MAC addresses are local link identifiers and do not leave local router; IMEI sharing presents serious tracking and legal risk.",
+    },
+    {
+      title: "Responsible systems",
+      desc: "Privacy work should improve protection without pretending unsafe identifier sharing is a solution.",
+    },
+  ];
   return (
-    <section id="clocks" className="py-20 bg-gray-900 border-y border-gray-800">
-      <div className="max-w-5xl mx-auto px-6 text-center">
-        <h2 className="text-3xl font-bold text-white mb-4">Live Time Across Borders</h2>
-        <p className="text-gray-400 mb-12">Two teen builders, two time zones, one shared vision.</p>
-        <div className="grid md:grid-cols-2 gap-8 justify-center max-w-md mx-auto">
-          <div className="bg-black border border-green-500/30 rounded-2xl p-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-green-500/5 blur-xl -z-10" />
-            <div className="relative">
-              <h3 className="text-xl font-bold text-green-400 mb-1">Emmad Safdar</h3>
-              <p className="text-gray-400 text-sm mb-6">Pakistan — PKT (UTC+5)</p>
-              <div className="text-4xl font-mono font-bold text-white mb-2">{time1}</div>
+    <section id="research" className="py-20 bg-[#050505]">
+      <div className="max-w-7xl mx-auto px-6">
+        <h2 className="text-3xl font-bold text-white mb-4 text-center font-mono">Privacy is more than an IP address.</h2>
+        <p className="text-gray-400 text-center mb-12 max-w-2xl mx-auto font-mono">
+          Changing an IP address may improve location privacy, but it does not automatically stop every form of exposure. DNS requests, device fingerprints, time zone settings, mobile identifiers, and network behavior can still reveal useful context.
+        </p>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {cards.map((c) => (
+            <div key={c.title} className="border border-[#4ade80]/20 rounded-none p-6 font-mono">
+              <h3 className="text-sm font-bold text-[#4ade80] mb-3 uppercase tracking-wider">{c.title}</h3>
+              <p className="text-gray-400 text-xs leading-relaxed">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  const langs = ["HTML", "JavaScript", "Python", "Rust", "C", "C++", "C#", "Kotlin", "Dart"];
+  const tools = ["WireGuard", "sing-box", "Flutter", "Linux Shell / Bash", "Kali Linux", "GitHub / GitHub Pages", "QEMU", "GRUB2", "Buildroot"];
+  const caps = ["VPN & Networking", "WireGuard", "App Development", "UI / Product Design", "Cybersecurity", "Operating Systems", "Privacy Research", "Debugging & Testing", "Rapid Prototyping", "Hardware DIY"];
+  return (
+    <section id="skills" className="py-20 bg-[#0a0a0a] border-y border-[#4ade80]/20">
+      <div className="max-w-7xl mx-auto px-6">
+        <h2 className="text-3xl font-bold text-white mb-8 text-center font-mono">Capabilities / Skills</h2>
+        <div className="space-y-8">
+          <div>
+            <h3 className="text-sm font-bold text-[#4ade80] mb-4 uppercase tracking-wider font-mono">Languages</h3>
+            <div className="flex flex-wrap gap-3">
+              {langs.map((l) => (
+                <span key={l} className="text-xs px-2 py-1 rounded-none border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] font-mono">
+                  {l}
+                </span>
+              ))}
             </div>
           </div>
-          <div className="bg-black border border-blue-500/30 rounded-2xl p-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-blue-500/5 blur-xl -z-10" />
-            <div className="relative">
-              <h3 className="text-xl font-bold text-blue-400 mb-1">Vineeta Arya</h3>
-              <p className="text-gray-400 text-sm mb-6">India — IST (UTC+5:30)</p>
-              <div className="text-4xl font-mono font-bold text-white mb-2">{time2}</div>
+          <div>
+            <h3 className="text-sm font-bold text-[#4ade80] mb-4 uppercase tracking-wider font-mono">Tools</h3>
+            <div className="flex flex-wrap gap-3">
+              {tools.map((t) => (
+                <span key={t} className="text-xs px-2 py-1 rounded-none border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] font-mono">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#4ade80] mb-4 uppercase tracking-wider font-mono">Capabilities</h3>
+            <div className="flex flex-wrap gap-3">
+              {caps.map((c) => (
+                <span key={c} className="text-xs px-2 py-1 rounded-none border border-[#4ade80]/30 bg-[#4ade80]/10 text-[#4ade80] font-mono">
+                  {c}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -275,52 +332,17 @@ function Clocks() {
 
 function Links() {
   const links = [
-    {
-      icon: "✉️",
-      title: "Email",
-      url: "mailto:contact@kryvnexus.dev",
-      label: "contact@kryvnexus.dev",
-    },
-    {
-      icon: "💬",
-      title: "WhatsApp",
-      url: "https://wa.me/923405355343",
-      label: "+92 340 5355343",
-      external: true,
-    },
-    {
-      icon: "🎮",
-      title: "Discord Server",
-      url: "https://discord.gg/ZFPyKPnS8S",
-      label: "discord.gg/ZFPyKPnS8S",
-      external: true,
-    },
-    {
-      icon: "🐙",
-      title: "GitHub Org",
-      url: "https://github.com/KryvNexus-Technologies",
-      label: "github.com/KryvNexus-Technologies",
-      external: true,
-    },
-    {
-      icon: "👤",
-      title: "GitHub (Emmad)",
-      url: "https://github.com/emmadleo9",
-      label: "github.com/emmadleo9",
-      external: true,
-    },
-    {
-      icon: "👩",
-      title: "GitHub (Vineeta)",
-      url: "https://github.com/vinnu8",
-      label: "github.com/vinnu8",
-      external: true,
-    },
+    { title: "Email", url: "mailto:contact@kryvnexus.dev", label: "contact@kryvnexus.dev" },
+    { title: "WhatsApp", url: "https://wa.me/923405355343", label: "+92 340 5355343", external: true },
+    { title: "Discord Server", url: "https://discord.gg/ZFPyKPnS8S", label: "discord.gg/ZFPyKPnS8S", external: true },
+    { title: "GitHub Org", url: "https://github.com/KryvNexus-Technologies", label: "github.com/KryvNexus-Technologies", external: true },
+    { title: "GitHub (Emmad)", url: "https://github.com/emmadleo9", label: "github.com/emmadleo9", external: true },
+    { title: "GitHub (Vineeta)", url: "https://github.com/vinnu8", label: "github.com/vinnu8", external: true },
   ];
   return (
-    <section id="links" className="py-20 bg-black">
+    <section id="links" className="py-20 bg-[#050505]">
       <div className="max-w-4xl mx-auto px-6">
-        <h2 className="text-3xl font-bold text-white mb-8 text-center">Contact & Links</h2>
+        <h2 className="text-3xl font-bold text-white mb-8 text-center font-mono">Links</h2>
         <div className="grid md:grid-cols-3 gap-4">
           {links.map((l) => (
             <a
@@ -328,11 +350,10 @@ function Links() {
               href={l.url}
               target={l.external ? "_blank" : undefined}
               rel={l.external ? "noopener noreferrer" : undefined}
-              className="flex items-center gap-4 p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-green-500/50 hover:bg-green-500/5 transition-colors"
+              className="flex items-center gap-4 p-4 border border-[#4ade80]/20 rounded-none hover:border-[#4ade80] hover:bg-[#4ade80]/5 transition-colors font-mono group"
             >
-              <span className="text-2xl">{l.icon}</span>
               <div>
-                <div className="text-sm font-medium text-gray-300">{l.title}</div>
+                <div className="text-sm font-medium text-[#4ade80]">{l.title}</div>
                 <div className="text-xs text-gray-500 truncate max-w-xs">{l.label}</div>
               </div>
             </a>
@@ -345,7 +366,7 @@ function Links() {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-green-500/30">
+    <div className="min-h-screen bg-[#050505] text-white selection:bg-[#4ade80]/30 font-mono">
       <Nav />
       <main>
         <Hero />
@@ -353,7 +374,9 @@ export default function App() {
         <About />
         <Team />
         <Projects />
-        <Clocks />
+        <StatusTracker />
+        <Research />
+        <Skills />
         <Links />
         <Footer05 />
       </main>
