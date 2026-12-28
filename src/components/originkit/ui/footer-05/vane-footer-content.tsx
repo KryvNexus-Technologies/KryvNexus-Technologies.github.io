@@ -2,7 +2,7 @@
 // Delivered by Originkit · stack: nextjs · styling: tailwind
 "use client";
 
-// KRYV-NEXUS Technologies footer using the Originkit Vane Footer (footer-05) template
+// KRYV-NEXUS Technologies footer using the Originkit footer-05 template
 // Structure kept identical; company details swapped to KRYV-NEXUS Technologies.
 import FooterBg from "@/components/originkit/ui/footer-05/footer-bg";
 import Wordmark from "@/components/originkit/ui/footer-05/wordmark";
