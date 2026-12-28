@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 
 const WORD = "KRYV-NEXUS";
-const FONT_FAMILY = `"Inter", "InterVariable", system-ui, sans-serif`;
+const FONT_FAMILY = `"JetBrains Mono", "Fira Code", "Courier New", monospace`;
 
 type Pt = { x: number; y: number; top: boolean; g: string; ox: number; oy: number; rv: number };
 
@@ -59,9 +59,9 @@ export default function Wordmark() {
       solid = document.createElement("canvas"); solid.width = W * dpr; solid.height = H * dpr;
       const sx = solid.getContext("2d")!; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const gr = sx.createLinearGradient(0, H * 0.1, 0, H * FADE_END);
-      gr.addColorStop(0, "#dcfce7"); gr.addColorStop(0.35, "#bbf7d0");
-      gr.addColorStop(0.5, "rgba(134,239,172,.78)"); gr.addColorStop(0.65, "rgba(110,231,183,.45)");
-      gr.addColorStop(0.8, "rgba(74,222,128,.18)"); gr.addColorStop(0.92, "rgba(52,211,153,.05)"); gr.addColorStop(1, "rgba(34,197,94,0)");
+      gr.addColorStop(0, "#4ade80"); gr.addColorStop(0.35, "#4ade80");
+      gr.addColorStop(0.5, "rgba(74,222,128,.78)"); gr.addColorStop(0.65, "rgba(74,222,128,.45)");
+      gr.addColorStop(0.8, "rgba(74,222,128,.18)"); gr.addColorStop(0.92, "rgba(74,222,128,.05)"); gr.addColorStop(1, "rgba(74,222,128,0)");
       sx.font = font(fs); sx.textBaseline = "alphabetic"; sx.fillStyle = gr;
       sx.fillText(WORD, left, base);
       sx.globalCompositeOperation = "destination-in";
