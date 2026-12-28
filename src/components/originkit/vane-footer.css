@@ -1,0 +1,79 @@
+/* Pasted from the "This footer section" project's Home footer, scoped under .vfoot so it never touches other sections. */
+.vfoot{
+  --vf-bg:#000; --vf-line:rgba(255,255,255,.08); --vf-line-2:rgba(255,255,255,.16);
+  --vf-ink:#f3f4f6; --vf-muted:#8b8f98; --vf-dim:#7a7f88; --vf-accent-2:#7cc4ff;
+  --vf-pad:clamp(20px,4vw,56px); --vf-ease:cubic-bezier(.2,.7,.2,1);
+  position:relative;overflow:hidden;border-top:1px solid var(--vf-line);color:var(--vf-ink);
+  font:400 15px/1.5 "Inter","InterVariable",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 80% at 70% 110%, rgba(40,90,220,.28), transparent 60%), var(--vf-bg);
+  min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+}
+.vfoot *{box-sizing:border-box;margin:0;padding:0}
+.vfoot a{color:inherit;text-decoration:none}
+.vfoot a:focus-visible{outline:2px solid var(--vf-accent-2);outline-offset:3px;border-radius:6px}
+.vfoot::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(to top,#000 0%,rgba(0,0,0,.95) 14%,rgba(0,0,0,.8) 30%,rgba(0,0,0,.5) 44%,rgba(0,0,0,.2) 56%,rgba(0,0,0,0) 66%)}
+.vfoot-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.42;mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(180deg,rgba(0,0,0,.45),#000 70%);mask:linear-gradient(180deg,rgba(0,0,0,.45),#000 70%)}
+.vfoot-wrap{position:relative;z-index:1;max-width:1360px;width:100%;margin:0 auto;padding:0 var(--vf-pad);flex:1;display:flex;flex-direction:column}
+
+/* top row */
+.vfoot-top{display:grid;grid-template-columns:1.3fr 2fr;gap:48px;padding-top:clamp(64px,10vw,140px);padding-bottom:clamp(40px,5vw,64px)}
+.vfoot-brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.vfoot-pitch{margin-top:22px;color:#b9bdc7;max-width:44ch;text-wrap:pretty;font-size:17px;line-height:1.55}
+.vfoot-social{display:flex;gap:28px;margin-top:40px;list-style:none}
+.vfoot-social a{font-size:16px;color:#b9bdc7;transition:color .2s;display:inline-block;padding:4px 0}
+.vfoot-cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:24px}
+.vfoot-cols ul{list-style:none;display:grid;gap:14px;align-content:start}
+.vfoot-cols a{font-size:17px;color:#c4c7cf;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
+  padding-bottom:2px;transition:color .2s,background-size .3s var(--vf-ease)}
+@media (hover:hover) and (pointer:fine){
+  .vfoot-social a:hover{color:var(--vf-ink)}
+  .vfoot-cols a:hover{color:var(--vf-ink);background-size:100% 1px}
+  .vfoot-bottom a:hover{color:var(--vf-ink)}
+}
+
+/* wordmark stage */
+.vfoot-stage{position:relative;margin-top:auto;aspect-ratio:1360/400}
+.vfoot-stage::before{content:"";position:absolute;inset:-14% -2% 0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.4px) 0 0/14px 14px;
+  -webkit-mask:linear-gradient(180deg,transparent,#000 24%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg,transparent,#000 24%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
+  mask-composite:intersect}
+.vfoot-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vfoot-guides{position:absolute;inset:0;pointer-events:none}
+.vfoot-guides .h{position:absolute;left:0;right:0;top:6%;height:1px;background:rgba(255,255,255,.1)}
+.vfoot-guides .tick{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--vf-ink);transform:translate(-50%,-50%)}
+.vfoot-guides .lbl{position:absolute;font:400 11px/1 "Inter",system-ui,sans-serif;color:var(--vf-muted)}
+
+.vfoot-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0 28px;border-top:1px solid var(--vf-line);
+  font-size:12px;color:var(--vf-dim)}
+.vfoot-bottom nav{display:flex;gap:20px}
+.vfoot-bottom a{display:inline-block;padding:4px 0}
+
+@media (max-width:900px){ .vfoot-top{grid-template-columns:1fr;gap:40px} }
+@media (max-width:560px){
+  .vfoot-cols{grid-template-columns:1fr 1fr;row-gap:36px}
+  .vfoot-bottom{flex-direction:column;align-items:flex-start}
+  .vfoot-guides .lbl{display:none}
+  .vfoot-stage{margin-top:64px}
+}
+
+/* intro: once the footer scrolls into view (the wordmark adds .intro, then .in) */
+.vfoot.intro .vfoot-brand,.vfoot.intro .vfoot-pitch,.vfoot.intro .vfoot-social,.vfoot.intro .vfoot-cols li,.vfoot.intro .vfoot-bottom{
+  opacity:0;transform:translateY(14px);filter:blur(4px);
+  transition:opacity .8s var(--vf-ease),transform .8s var(--vf-ease),filter .8s var(--vf-ease)}
+.vfoot.intro .vfoot-guides .h{transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--vf-ease)}
+.vfoot.intro .vfoot-guides .tick,.vfoot.intro .vfoot-guides .lbl{opacity:0;transition:opacity .6s var(--vf-ease) .9s}
+.vfoot.intro .vfoot-bg{opacity:0;transition:opacity 2.2s var(--vf-ease)}
+.vfoot.intro.in .vfoot-brand,.vfoot.intro.in .vfoot-pitch,.vfoot.intro.in .vfoot-social,.vfoot.intro.in .vfoot-cols li,.vfoot.intro.in .vfoot-bottom{
+  opacity:1;transform:none;filter:none}
+.vfoot.intro.in .vfoot-guides .h{transform:scaleX(1)}
+.vfoot.intro.in .vfoot-guides .tick,.vfoot.intro.in .vfoot-guides .lbl{opacity:1}
+.vfoot.intro.in .vfoot-bg{opacity:.42}
+.vfoot.in .vfoot-pitch{transition-delay:.08s}.vfoot.in .vfoot-social{transition-delay:.16s}
+.vfoot.in .vfoot-cols ul:nth-child(1) li{transition-delay:.1s}.vfoot.in .vfoot-cols ul:nth-child(2) li{transition-delay:.18s}
+.vfoot.in .vfoot-cols ul:nth-child(3) li{transition-delay:.26s}.vfoot.in .vfoot-bottom{transition-delay:1.6s}
+
+@media (prefers-reduced-motion:reduce){.vfoot *{animation:none!important;transition:none!important}}
