@@ -32,7 +32,7 @@ export default function VaneFooter() {
             <ul className="vfoot-social">
               <li><a href="https://x.com" target="_blank" rel="noopener" aria-label="Vane on X">X</a></li>
               <li><a href="https://www.linkedin.com" target="_blank" rel="noopener" aria-label="Vane on LinkedIn">LinkedIn</a></li>
-              <li><a href="https://github.com" target="_blank" rel="noopener" aria-label="Vane on GitHub">GitHub</a></li>
+              <li><a href="https://github.com" target="_blank" rel="noopener" aria-label="Vane on GitHub"><img src="/assets/github-logo.svg" alt="GitHub" width="24" height="24" /></a></li>
             </ul>
           </div>
           <nav className="vfoot-cols" aria-label="Footer">
